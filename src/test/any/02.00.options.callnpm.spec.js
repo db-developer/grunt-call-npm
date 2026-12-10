@@ -101,7 +101,7 @@ const path      = require( "path" );
         });
         it( "should provide property 'cmd'", () => {
             // this value must match
-            // .conf/grunt/call_npm.js => always.options.cmd
+            // .config/grunt/call_npm.js => always.options.cmd
             expect( value.cmd   ).not.to.be( undefined );
             expect( value.cmd   ).not.to.be( null      );
             expect( value.cmd === "help" ).to.be.ok();
@@ -149,7 +149,7 @@ const path      = require( "path" );
         });
         it( "should provide property 'opts.shell'", () => {
             // this value must match
-            // .conf/grunt/call_npm.js => always.options.opts.shell
+            // .config/grunt/call_npm.js => always.options.opts.shell
             expect( value.opts.shell ).not.to.be( undefined );
             expect( value.opts.shell ).not.to.be( null      );
             expect( value.opts.shell === true ).to.be.ok();
@@ -163,7 +163,7 @@ const path      = require( "path" );
         });
         it( "should provide property 'opts.blubb'", () => {
             // this value must match
-            // .conf/grunt/call_npm.js => always.options.opts.blubb
+            // .config/grunt/call_npm.js => always.options.opts.blubb
             expect( value.opts.blubb ).not.to.be( undefined );
             expect( value.opts.blubb ).not.to.be( null      );
             expect( value.opts.blubb === "blubb" ).to.be.ok();

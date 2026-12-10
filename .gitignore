@@ -7,4 +7,4 @@
 /src/test/tmp/
 /.nyc_output/
 /package-lock.json
-/env.ps1
+/.config/env.ps1

@@ -1,18 +1,57 @@
-[BOTTOM](#001---2024-07-04) [AI](AI.md) [LICENSE](LICENSE) [README](README.md)
-
 # Changelog
+
+[\[BOTTOM\]](#001---2024-07-04) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [Unreleased] - \<date\>
 
 ### Added
 
 - No additions yet
 
+### Changed
+
+- No changes yet
+
 ### Fixed
 
-- No Fixes yet
+- No fixes yet
+
+## [2.0.0] - \<date\>
+
+### Changed
+
+- Renamed the default branch from `main` to `master`; the codecov badge
+  points to `master`
+- Moved the configuration folder from `.conf/` to `.config/`
+- `README.md`, `CHANGELOG.md`, `LICENSE` and `AI.md` follow the templates of
+  the documentation conventions (order of title, badges and navigation;
+  complete navigation lines)
+- Removed the dependencies badge: its data source, Libraries.io, was shut
+  down (#7)
+- `AI.md` describes the CommonJS code base instead of TypeScript
+- Removed the unused JSHint configuration (`.jshintrc`)
+- **Breaking:** requires Node.js 24 or later (`engines.node` is now `>=24`)
+- Updated all devDependencies to their latest versions, among them
+  `@babel/core` 8, `grunt-eslint` 27 (ESLint 10), `grunt-nyc-mocha` 2 and
+  `mocha` 12
+- Added `@eslint/js` and `globals` as devDependencies (required by the ESLint
+  configuration since ESLint 10)
+- The CI and release workflows run on Node.js 24 with current actions and
+  `npx grunt`, as in grunt-nyc-mocha. The release workflow checks that the
+  version matches the release tag and is not yet on npm, packs `build/` with
+  `grunt dist` and publishes that `.tgz`; it no longer runs the default task
+  with `deploy`
+- Moved the GitLab CI configuration from `.gitlab-ci.yml` to
+  `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- The task function is created by `createTaskFunction` and covered by tests;
+  it is no longer excluded from coverage (#8)
+
+### Fixed
+
+- The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
+  Gruntfile is linted on case-sensitive file systems (#1)
 
 ## [1.0.0] - 2026-01-20
 
@@ -36,4 +75,6 @@ Minor fixes
 
 Initial version
 
-[TOP](#changelog) [AI](AI.md) [LICENSE](LICENSE) [README](README.md)
+[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
