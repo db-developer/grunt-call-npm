@@ -17,4 +17,5 @@
 * [grunt-call-npm/tasks/callnpm](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm)
     * [.execute(grunt, task, obj)](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.execute) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.runTask(grunt, task)](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.runTask) ⇒ <code>Promise.&lt;Object&gt;</code>
+    * [.createTaskFunction(grunt, [run])](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.registerMultiTask)
