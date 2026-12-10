@@ -68,6 +68,8 @@ All notable changes to this project will be documented in this file.
 - `grunt dist` packs `build/` directly into `dist/` with
   `npm pack --pack-destination`; removed `.config/grunt/move.js` and the
   devDependency `grunt-move` (#19)
+- The test step of the release workflow is named "Run tests (ESLint,
+  mocha)"; the test chain does not run `check_outdated`
 
 ### Fixed
 
