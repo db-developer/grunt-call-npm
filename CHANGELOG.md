@@ -65,6 +65,9 @@ All notable changes to this project will be documented in this file.
   with npm's `npm-cli.js` (found through `npm_execpath` or next to the
   Node.js binary). The default option `shell: true` was removed; do not set
   `opts.shell` any more (#6)
+- `grunt dist` packs `build/` directly into `dist/` with
+  `npm pack --pack-destination`; removed `.config/grunt/move.js` and the
+  devDependency `grunt-move` (#19)
 
 ### Fixed
 

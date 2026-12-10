@@ -108,9 +108,11 @@ in `.config/grunt/*.js`.
   to `docs/api.md/` and `docs/api.index.md`). Run it
   whenever JSDoc comments change, and commit `docs/` together with the code
   change.
-- Package: `npx grunt dist` (`shell:npm_pack` runs `npm pack ./build` in
-  the project root, `clean:dist` removes `dist/*.tgz`, then `move` moves
-  the new `*.tgz` into `dist/`). Run `build` first. It produces the `.tgz`
+- Package: `npx grunt dist` (`clean:dist` removes `dist/*.tgz`, then
+  `shell:npm_pack` runs `npm pack ./build --pack-destination ./dist`).
+  grunt-shell is used instead of `call_npm`, because the plugin cannot
+  pack itself with its own task. Run `build` first: it creates `dist/`,
+  which `npm pack` does not create. It produces the `.tgz`
   locally for inspection or local installation; it is not a release.
 - Run `npx grunt deploy`, `npx grunt all` and `npx grunt` without a task
   (default: `all`) only when I ask for it explicitly: `deploy` copies the

@@ -51,9 +51,8 @@ module.exports = function( grunt ) {
   // run deploy: copy current.tgz from dist to _packages_ current.tgz & latest.tgz
   grunt.registerTask( strings.DEPLOY,  [ `${ strings.COPY }:deploy` ]);
 
-  // run dist: clean dist and move current.tgz from cwd to dist
-  grunt.registerTask( strings.DIST,    [ `${ strings.SHELL }:npm_pack`, `${ strings.CLEAN }:dist`, 
-                                         strings.MOVE ]);
+  // run dist: clean dist and pack build into dist (npm pack --pack-destination)
+  grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.SHELL }:npm_pack` ]);
 
   // run docs
   grunt.registerTask( strings.DOCS,    [ strings.ESLINT, strings.JSDOC2MD ]);
