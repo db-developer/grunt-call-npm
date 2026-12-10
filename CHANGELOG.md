@@ -61,9 +61,15 @@ All notable changes to this project will be documented in this file.
   `grunt-nyc-mocha`; `copy:test` copies optional test input files from
   `src/test/templates/` instead of `src/test/template/` (#5)
 - Adapted `AGENTS.md` to this plugin and added it to the repository (#5)
+- **Breaking:** npm runs without a shell: the task spawns the Node.js binary
+  with npm's `npm-cli.js` (found through `npm_execpath` or next to the
+  Node.js binary). The default option `shell: true` was removed; do not set
+  `opts.shell` any more (#6)
 
 ### Fixed
 
+- Spawning npm no longer prints the deprecation warning DEP0190, and
+  arguments that contain spaces reach npm unchanged (#6)
 - The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
   Gruntfile is linted on case-sensitive file systems (#1)
 - ESLint parses the CommonJS sources as `commonjs` instead of `module`:

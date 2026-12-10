@@ -14,10 +14,11 @@ run npm commands (like `install` or `update`) from grunt.
 This plugin is a fork of [grunt-npm-command](https://github.com/unindented/grunt-npm-command) (archived repository).  
 Reason: <https://nodejs.org/en/blog/vulnerability/april-2024-security-releases-2>
 
-Due to changes in Node.js security defaults (April 2024), spawning npm processes without an explicit shell
-may fail or behave differently in certain environments.  
-This plugin explicitly supports the required configuration and keeps npm invocation predictable inside
-Grunt-based build pipelines.
+Since the Node.js security release of April 2024, `npm.cmd` on Windows can only be spawned through a
+shell, and Node.js deprecates passing separate arguments to a shell (DEP0190).  
+This plugin therefore runs npm without a shell: it starts npm's own script `npm-cli.js` with the
+Node.js binary, so arguments reach npm unchanged on every platform, and npm invocation stays predictable
+inside Grunt-based build pipelines.
 
 ## Content
 
@@ -90,9 +91,6 @@ module.exports = function ( grunt, options ) {
   return {
     options: {
       opts: {                     // options passed to Node.js 'child_process::spawn'
-                                  // Note: this is a default option and can be omitted
-        shell: true,              // required as of https://nodejs.org/en/blog/vulnerability/april-2024-security-releases-2
-                                  // default: true
         quiet: true               // will execute 'npm help' silently
                                   // default: false
         // ...                    // any other option supported by 'child_process::spawn'
@@ -113,5 +111,21 @@ module.exports = function ( grunt, options ) {
 
 For `npm <command>` and supported command-line arguments, see the
 [npm documentation](https://docs.npmjs.com/).
+
+### How npm is started
+
+The task spawns the Node.js binary with npm's script `npm-cli.js` and no shell. It looks for the
+script in this order:
+
+1. the environment variable `npm_execpath`, if it names `npm-cli.js` (npm sets it when it runs Grunt)
+2. next to the Node.js binary: `node_modules/npm/bin/npm-cli.js` on Windows,
+   `../lib/node_modules/npm/bin/npm-cli.js` on Linux and macOS
+
+If the script is not found, the task spawns `npm` itself without a shell on Linux and macOS, and fails
+with an error that names the checked paths on Windows.
+
+Do not set `opts.shell`. It is passed on to `child_process::spawn` unchanged: with a shell, Node.js
+only concatenates the arguments (deprecation warning DEP0190), and a Node.js path that contains spaces,
+such as `C:\Program Files\nodejs\node.exe`, breaks.
 
 [\[TOP\]](#grunt-call-npm) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

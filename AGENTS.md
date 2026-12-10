@@ -23,7 +23,10 @@
 provides the multi-task `call_npm`, which runs `npm <cmd> <args>` through
 `grunt.util.spawn`. Its options are `cmd` (default `help`), `args`,
 `dryrun` and `opts`, which is passed on to the spawn call (`cwd`, `env`,
-`quiet`, `shell` with the default `true`, see issue #6, and `stdio`).
+`quiet` and `stdio`). npm runs without a shell: the task spawns the
+Node.js binary with npm's `npm-cli.js` (`getNpmCli`, `toCommand`), which
+avoids the deprecation warning DEP0190 (issue #6). Do not reintroduce a
+`shell` default.
 
 - It is published to npm as `grunt-call-npm`. Consuming projects load it
   with `grunt.loadNpmTasks()`.
@@ -203,9 +206,10 @@ in `.config/grunt/*.js`.
   order-independent.
 - Avoid mocks. Test pure logic directly. Use stubs only at system
   boundaries: Grunt, child processes, file I/O, time. The stubs are
-  hand-written. Some tests of `execute` run npm for real (`npm help`), so
-  npm must be available; they print the deprecation warning DEP0190
-  (issue #6).
+  hand-written. Some tests of `execute` run npm for real (`npm help`,
+  `npm config get`), so npm must be available. The DEP0190 test runs in a
+  fresh Node.js process, because Node.js emits a deprecation warning only
+  once per process.
 
 ---
 

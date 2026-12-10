@@ -8,6 +8,8 @@
 * [grunt-call-npm/options/callnpm](#module_grunt-call-npm/options/callnpm)
     * [.getArguments()](#module_grunt-call-npm/options/callnpm.getArguments) ⇒ <code>Object</code>
     * [.getOptions()](#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
+    * [.getNpmCli([env], [execPath], [platform], [exists])](#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
+    * [.toCommand(npmcli, cmd, [args])](#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
     * [.toArgs(grunt, task, [options])](#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 
 
@@ -31,8 +33,40 @@
 | cwd | <code>string</code> | Path to `current working directory` |
 | env | <code>string</code> | default environment |
 | quiet | <code>boolean</code> | run in quiet mode |
-| shell | <code>boolean</code> | as of https://nodejs.org/en/blog/vulnerability/april-2024-security-releases-2 |
-| stdio | <code>string</code> | how to handle io between parent and child process |
+| stdio | <code>string</code> | how to handle io between parent and child process  There is no `shell` default: npm is spawned without a shell (see `toCommand`). |
+
+
+<br><a name="module_grunt-call-npm/options/callnpm.getNpmCli"></a>
+
+### grunt-call-npm/options/callnpm.getNpmCli([env], [execPath], [platform], [exists]) ⇒ <code>string</code> \| <code>null</code>
+> Returns the path of npm's command line script `npm-cli.js`.> >  The script is searched in this order:>    1. `env.npm_execpath`, if it names an existing `npm-cli.js` (npm sets>       it when it runs Grunt; `npx` may set it to `npx-cli.js` instead).>    2. Next to the Node.js binary: `<dir>/node_modules/npm/bin/npm-cli.js`>       on Windows, `<dir>/../lib/node_modules/npm/bin/npm-cli.js` elsewhere.> >  A parameter that is `null` or `undefined` falls back to the current>  process (`process.env`, `process.execPath`, `process.platform`) and to>  `fs.existsSync`.
+
+**Returns**: <code>string</code> \| <code>null</code> - Path of `npm-cli.js`, or `null` if it is not                                found and the platform is not Windows (then                                `npm` itself can be spawned without a shell)  
+**Throws**:
+
+- <code>Error</code> If `npm-cli.js` is not found on Windows
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [env] | <code>Object</code> | Environment variables |
+| [execPath] | <code>string</code> | Path of the Node.js binary |
+| [platform] | <code>string</code> | Operating system platform |
+| [exists] | <code>function</code> | Returns true if a file exists |
+
+
+<br><a name="module_grunt-call-npm/options/callnpm.toCommand"></a>
+
+### grunt-call-npm/options/callnpm.toCommand(npmcli, cmd, [args]) ⇒ <code>Object</code>
+> Returns the command and arguments that run `npm <cmd> <args>` without>  a shell, which avoids the deprecation warning DEP0190 (issue #6).
+
+**Returns**: <code>Object</code> - `{ cmd, args }` for `grunt.util.spawn`  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| npmcli | <code>string</code>, <code>null</code> | Path of `npm-cli.js` (see `getNpmCli`);                                if missing, `npm` is spawned directly |
+| cmd | <code>string</code> | The npm command, e.g. `pack` |
+| [args] | <code>Array</code> | Arguments passed after `cmd` |
 
 
 <br><a name="module_grunt-call-npm/options/callnpm.toArgs"></a>

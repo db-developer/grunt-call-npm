@@ -11,6 +11,8 @@
 * [grunt-call-npm/options/callnpm](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm)
     * [.getArguments()](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getArguments) ⇒ <code>Object</code>
     * [.getOptions()](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
+    * [.getNpmCli([env], [execPath], [platform], [exists])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
+    * [.toCommand(npmcli, cmd, [args])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
     * [.toArgs(grunt, task, [options])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 * [grunt-call-npm/tasks](api.md/tasks/index.md#module_grunt-call-npm/tasks)
     * [.registerMultiTask(grunt)](api.md/tasks/index.md#module_grunt-call-npm/tasks.registerMultiTask)
