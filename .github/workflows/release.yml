@@ -42,7 +42,7 @@ jobs:
             echo "$name@$version is already published on npm"; exit 1
           fi
 
-      - name: Run tests (check_outdated, ESLint, mocha)
+      - name: Run tests (ESLint, mocha)
         run: npx grunt test
 
       - name: Run tests including coverage
