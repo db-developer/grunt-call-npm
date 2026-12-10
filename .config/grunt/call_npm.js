@@ -8,7 +8,6 @@ module.exports = function ( grunt, options ) {
     options: {
       opts: {
         quiet: true,
-        shell: true,
         blubb: "blubb"
       }
     },

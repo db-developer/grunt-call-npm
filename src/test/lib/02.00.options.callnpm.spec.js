@@ -31,6 +31,98 @@ const expect    = require( "expect.js"   );
           expect( callnpm.toArgs         ).not.to.be( null       );
           expect( callnpm.toArgs         ).to.be.a(   "function" );
       });
+      it( "Function 'getNpmCli' should exist", () => {
+          expect( callnpm.getNpmCli      ).not.to.be( undefined  );
+          expect( callnpm.getNpmCli      ).not.to.be( null       );
+          expect( callnpm.getNpmCli      ).to.be.a(   "function" );
+      });
+      it( "Function 'toCommand' should exist", () => {
+          expect( callnpm.toCommand      ).not.to.be( undefined  );
+          expect( callnpm.toCommand      ).not.to.be( null       );
+          expect( callnpm.toCommand      ).to.be.a(   "function" );
+      });
+    });
+    describe( "Testing function 'getNpmCli' of module 'options/callnpm'", () => {
+      const WINNODE   = "C:\\nodejs\\node.exe";
+      const WINCLI    = "C:\\nodejs\\node_modules\\npm\\bin\\npm-cli.js";
+      const NIXNODE   = "/usr/local/bin/node";
+      const NIXCLI    = "/usr/local/lib/node_modules/npm/bin/npm-cli.js";
+      const EXECCLI   = "/opt/npm/bin/npm-cli.js";
+      const EXECNPX   = "/opt/npm/bin/npx-cli.js";
+      // file system stub: only the given paths exist
+      const existing  = ( ...paths ) => ( file ) => paths.includes( file );
+
+      it( "should return 'npm_execpath' if it names an existing 'npm-cli.js'", () => {
+          const value = callnpm.getNpmCli({ npm_execpath: EXECCLI }, NIXNODE, "linux", existing( EXECCLI, NIXCLI ));
+          expect( value === EXECCLI ).to.be.ok();
+      });
+      it( "should ignore 'npm_execpath' if it names 'npx-cli.js'", () => {
+          const value = callnpm.getNpmCli({ npm_execpath: EXECNPX }, NIXNODE, "linux", existing( EXECNPX, NIXCLI ));
+          expect( value === NIXCLI ).to.be.ok();
+      });
+      it( "should ignore 'npm_execpath' if the file does not exist", () => {
+          const value = callnpm.getNpmCli({ npm_execpath: EXECCLI }, NIXNODE, "linux", existing( NIXCLI ));
+          expect( value === NIXCLI ).to.be.ok();
+      });
+      it( "should find 'npm-cli.js' next to the Node.js binary on 'win32'", () => {
+          const value = callnpm.getNpmCli({ }, WINNODE, "win32", existing( WINCLI ));
+          expect( value === WINCLI ).to.be.ok();
+      });
+      it( "should find 'npm-cli.js' in '../lib/node_modules' of the Node.js binary on 'linux'", () => {
+          const value = callnpm.getNpmCli({ }, NIXNODE, "linux", existing( NIXCLI ));
+          expect( value === NIXCLI ).to.be.ok();
+      });
+      it( "should return null if 'npm-cli.js' is not found on 'linux'", () => {
+          const value = callnpm.getNpmCli({ }, NIXNODE, "linux", existing());
+          expect( value ).to.be( null );
+      });
+      it( "should throw a descriptive error if 'npm-cli.js' is not found on 'win32'", () => {
+          expect(() => { callnpm.getNpmCli({ }, WINNODE, "win32", existing()); }).to.throwException(( error ) => {
+            expect( error ).to.be.an( Error );
+            expect( error.message ).to.contain( "npm-cli.js" );
+            expect( error.message ).to.contain( WINCLI );
+          });
+      });
+      [ null, undefined ].forEach(( value ) => {
+        it( `should use the current process if all parameters are ${ value }`, () => {
+            const expected = callnpm.getNpmCli( process.env, process.execPath, process.platform, require( "fs" ).existsSync );
+            expect( callnpm.getNpmCli( value, value, value, value ) === expected ).to.be.ok();
+        });
+        it( `should use 'process.env' if 'env' is ${ value }`, () => {
+            const value2 = callnpm.getNpmCli( value, NIXNODE, "linux", existing( NIXCLI ));
+            expect( value2 === NIXCLI ).to.be.ok();
+        });
+        it( `should use 'process.execPath' if 'execPath' is ${ value }`, () => {
+            const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
+            expect( callnpm.getNpmCli({ }, value, process.platform, require( "fs" ).existsSync ) === expected ).to.be.ok();
+        });
+        it( `should use 'process.platform' if 'platform' is ${ value }`, () => {
+            const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
+            expect( callnpm.getNpmCli({ }, process.execPath, value, require( "fs" ).existsSync ) === expected ).to.be.ok();
+        });
+        it( `should use 'fs.existsSync' if 'exists' is ${ value }`, () => {
+            const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
+            expect( callnpm.getNpmCli({ }, process.execPath, process.platform, value ) === expected ).to.be.ok();
+        });
+      });
+    });
+    describe( "Testing function 'toCommand' of module 'options/callnpm'", () => {
+      it( "should run 'npm-cli.js' with the Node.js binary if 'npmcli' is given", () => {
+          const value = callnpm.toCommand( "/x/npm-cli.js", "config", [ "get", "zz qq" ]);
+          expect( value.cmd === process.execPath ).to.be.ok();
+          expect( value.args ).to.eql([ "/x/npm-cli.js", "config", "get", "zz qq" ]);
+      });
+      [ null, undefined ].forEach(( value ) => {
+        it( `should run 'npm' if 'npmcli' is ${ value }`, () => {
+            const result = callnpm.toCommand( value, "config", [ "get", "zz qq" ]);
+            expect( result.cmd === "npm" ).to.be.ok();
+            expect( result.args ).to.eql([ "config", "get", "zz qq" ]);
+        });
+        it( `should pass no arguments after 'cmd' if 'args' is ${ value }`, () => {
+            const result = callnpm.toCommand( "/x/npm-cli.js", "help", value );
+            expect( result.args ).to.eql([ "/x/npm-cli.js", "help" ]);
+        });
+      });
     });
     describe( "Testing function 'getArguments' of module 'options/callnpm'", () => {
       it( "should be callable without parameters", () => {
@@ -56,7 +148,7 @@ const expect    = require( "expect.js"   );
       });
       describe( "should return an object literal {object}", () => {
         const value = callnpm.getOptions();
-        it( "with properties 'cwd', 'env', 'quiet', 'shell' and 'stdio'", () => {
+        it( "with properties 'cwd', 'env', 'quiet' and 'stdio', but without 'shell' (issue #6)", () => {
             expect( value ).to.be.an( "object" );
             expect( value.cwd      ).not.to.be( undefined );
             expect( value.cwd      ).not.to.be( null      );
@@ -68,9 +160,7 @@ const expect    = require( "expect.js"   );
             expect( value.quiet    ).not.to.be( undefined );
             expect( value.quiet    ).not.to.be( null      );
             expect( value.quiet === false ).to.be.ok();
-            expect( value.shell    ).not.to.be( undefined );
-            expect( value.shell    ).not.to.be( null      );
-            expect( value.shell === true ).to.be.ok();
+            expect( value.shell    ).to.be( undefined );
             expect( value.stdio    ).not.to.be( undefined );
             expect( value.stdio    ).not.to.be( null      );
             expect( value.stdio    ).to.be.a(   "string"  );
@@ -146,12 +236,9 @@ const expect    = require( "expect.js"   );
             expect( value.opts.quiet ).not.to.be( null      );
             expect( value.opts.quiet === true ).to.be.ok();
         });
-        it( "should provide property 'opts.shell'", () => {
-            // this value must match
-            // .config/grunt/call_npm.js => always.options.opts.shell
-            expect( value.opts.shell ).not.to.be( undefined );
-            expect( value.opts.shell ).not.to.be( null      );
-            expect( value.opts.shell === true ).to.be.ok();
+        it( "should not provide property 'opts.shell'", () => {
+            // neither the defaults nor .config/grunt/call_npm.js set 'shell' (issue #6)
+            expect( value.opts.shell ).to.be( undefined );
         });
         it( "should provide property 'opts.stdio'", () => {
             // this value must match the default property 
@@ -257,13 +344,24 @@ const expect    = require( "expect.js"   );
                               .catch(( error ) => { done( error ); })
                        }).not.to.throwException();
       });
-      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.shell === 'shell')", ( done ) => {
+      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.shell === undefined)", ( done ) => {
           expect(() => { callnpm.toArgs( env.grunt, env.task )
                               .then(( value ) => {
                                       // console.log( value );
                                       expect( value      ).to.be.an( "object" );
                                       expect( value.opts ).to.be.an( "object" );
-                                      expect( value.opts.shell === true ).to.be.ok();
+                                      expect( value.opts.shell ).to.be( undefined );
+                                      done();
+                               })
+                              .catch(( error ) => { done( error ); })
+                       }).not.to.throwException();
+      });
+      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve with the command built by 'toCommand'", ( done ) => {
+          expect(() => { callnpm.toArgs( env.grunt, env.task )
+                              .then(( value ) => {
+                                      const expected = callnpm.toCommand( callnpm.getNpmCli(), "help", [ ]);
+                                      expect( value.cmd === expected.cmd ).to.be.ok();
+                                      expect( value.args ).to.eql( expected.args );
                                       done();
                                })
                               .catch(( error ) => { done( error ); })
