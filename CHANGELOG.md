@@ -70,6 +70,8 @@ All notable changes to this project will be documented in this file.
   devDependency `grunt-move` (#19)
 - The test step of the release workflow is named "Run tests (ESLint,
   mocha)"; the test chain does not run `check_outdated`
+- `README.md` has the sections "Requirements" (Node.js \>= 24, Grunt 1.x)
+  and "Versioning"; the `[BOTTOM]` link points to "Versioning" (#23)
 
 ### Fixed
 
