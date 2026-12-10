@@ -12,6 +12,7 @@ module.exports = {
   BUILDRO:  "rollup_build",
   CLEAN:    "clean",
   CONF:     "conf",
+  CONFIG:   "config",
   COPY:     "copy",
   COVERAGE: "coverage",
   DEFAULT:  "default",
