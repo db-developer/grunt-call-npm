@@ -31,6 +31,7 @@ All notable changes to this project will be documented in this file.
 - Removed the dependencies badge: its data source, Libraries.io, was shut
   down (#7)
 - `AI.md` describes the CommonJS code base instead of TypeScript
+- Removed the unused JSHint configuration (`.jshintrc`)
 
 ### Fixed
 
