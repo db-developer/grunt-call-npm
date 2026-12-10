@@ -9,7 +9,7 @@ run npm commands (like `install` or `update`) from grunt.
 ![Build & Test](https://github.com/db-developer/grunt-call-npm/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-call-npm/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-call-npm)
 
-[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 This plugin is a fork of [grunt-npm-command](https://github.com/unindented/grunt-npm-command) (archived repository).  
 Reason: <https://nodejs.org/en/blog/vulnerability/april-2024-security-releases-2>
@@ -23,9 +23,11 @@ inside Grunt-based build pipelines.
 ## Content
 
 - Usage
+  - [Requirements](#requirements)
   - [Getting started guide](#getting-started)
-  - [Usage and examples](#usage)
   - [When to use this plugin](#when-to-use-this-plugin)
+  - [Usage and examples](#usage)
+  - [Versioning](#versioning)
 
 - Developers
   - [Testing grunt-call-npm](docs/grunt.md#testing)
@@ -36,6 +38,11 @@ inside Grunt-based build pipelines.
   - [API of package grunt-call-npm](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
+
+## Requirements
+
+- Node.js \>= 24 (npm comes with the Node.js installation)
+- Grunt 1.x
 
 ## Getting started
 
@@ -127,5 +134,42 @@ with an error that names the checked paths on Windows.
 Do not set `opts.shell`. It is passed on to `child_process::spawn` unchanged: with a shell, Node.js
 only concatenates the arguments (deprecation warning DEP0190), and a Node.js path that contains spaces,
 such as `C:\Program Files\nodejs\node.exe`, breaks.
+
+## Versioning
+
+`grunt-call-npm` follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the task name `call_npm` and its registration with
+  `grunt.loadNpmTasks( "grunt-call-npm" )`
+- the task options documented in section [usage](#usage) (`cmd`, `args`,
+  `dryrun` and `opts`), together with their defaults
+- the documented behavior: the task runs `npm <cmd> <args>` without a shell
+  as described in [How npm is started](#how-npm-is-started), passes `opts`
+  on to `child_process::spawn`, and fails if npm cannot be started or exits
+  with a code other than 0
+- the supported Node.js version (`engines` in `package.json`) and Grunt
+  version
+
+Not part of the public interface:
+
+- the modules in `src/lib/` and the API documentation generated from them
+- the output of npm and the log messages of the task
+- npm itself: its commands and arguments come with the npm version of the
+  Node.js installation
+
+Changes are classified as follows:
+
+- **Major:** removing or renaming the task or an option; changing a
+  documented default; changing how npm is started in a way that breaks
+  existing configurations; making the task fail where it succeeded before,
+  or the other way round; raising the minimum Node.js or Grunt version.
+- **Minor:** new options, additional accepted values for an option; marking
+  an option as deprecated without removing it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes in `src/lib/` and changes to build and tests that leave
+  the public interface unchanged; updates of `devDependencies`.
+- In doubt, a change is major.
 
 [\[TOP\]](#grunt-call-npm) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
