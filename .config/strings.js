@@ -26,7 +26,6 @@ module.exports = {
   JSONFILE: "jsonfile",
   LIB:      "lib",
   MKDIR:    "mkdir",
-  MOVE:     "move",
   NYCMOCHA: "nyc_mocha",
   REPORTS:  "reports",
   ROLLUP:   "rollup",
