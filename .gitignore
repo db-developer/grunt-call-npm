@@ -8,3 +8,7 @@
 /.nyc_output/
 /package-lock.json
 /.config/env.ps1
+
+# Obsidian (project root is a vault)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
