@@ -161,12 +161,10 @@ const expect    = require( "expect.js"   );
                          }).catch(( error ) => { done( error ); });
                        }).not.to.throwException();
       });
-      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (opts.quiet === true, opts.shell === true, opts.stdio  = 'ignore')", ( done ) => {
+      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (opts.quiet === true, opts.stdio  = 'ignore')", ( done ) => {
           const promise = callnpm.toArgs( env.grunt, env.task );
           expect(() => { promise.then(( obj ) => {
-                          obj.args        = [ "help" ];
                           obj.opts.quiet  = true;
-                          obj.opts.shell  = true;
                           obj.opts.stdio  = "ignore";
                           // console.log( "===>", obj );
                           return tasks.execute( env.grunt, env.task, obj )
@@ -176,6 +174,34 @@ const expect    = require( "expect.js"   );
                                        });
                          }).catch(( error ) => { console.error( error ); done( error ); });
                        }).not.to.throwException();
+      }).timeout( 16000 );
+      it( "should pass an argument that contains a space to npm unchanged (issue #6)", async () => {
+          // 'npm config get "zz qq"' prints 'undefined'; split into two
+          // arguments it would print 'zz=undefined' and 'qq=undefined'
+          const options = { cmd: "config", args: [ "get", "zz qq" ], dryrun: false,
+                            opts: { ...callnpm.getOptions(), stdio: "pipe" }};
+          const obj     = await callnpm.toArgs( env.grunt, env.task, options );
+          const value   = await tasks.execute( env.grunt, env.task, obj );
+          expect( value.result.stdout === "undefined" ).to.be.ok();
+      }).timeout( 16000 );
+      it( "should not emit the deprecation warning DEP0190 (issue #6)", () => {
+          // Node.js emits a deprecation warning only once per process, so
+          // the check runs 'npm help' through 'execute' in a fresh process
+          const path    = require( "path" );
+          const script  = [
+            `const grunt   = require( "grunt" );`,
+            `const callnpm = require( ${ JSON.stringify( path.resolve( __dirname, "../../lib/options/callnpm" )) });`,
+            `const tasks   = require( ${ JSON.stringify( path.resolve( __dirname, "../../lib/tasks/callnpm"   )) });`,
+            `const options = { cmd: "help", args: [ ], dryrun: false,`,
+            `                  opts: { ...callnpm.getOptions(), stdio: "ignore" }};`,
+            `callnpm.toArgs( grunt, { }, options )`,
+            `       .then(( obj ) => tasks.execute( grunt, { }, obj ))`,
+            `       .catch(( error ) => { console.error( error ); process.exitCode = 1; });`
+          ].join( "\n" );
+          const result  = require( "child_process" ).spawnSync( process.execPath, [ "-e", script ],
+                                                               { encoding: "utf8" });
+          expect( result.status ).to.be( 0 );
+          expect( result.stderr ).not.to.contain( "DEP0190" );
       }).timeout( 16000 );
     });
     describe( "Testing function 'runTask' of module 'callnpm'", () => {
