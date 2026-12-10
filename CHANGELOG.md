@@ -57,6 +57,10 @@ All notable changes to this project will be documented in this file.
   tool configuration; `ignores` is a global ignore now. Fixed the findings: an
   octal literal and an unused variable in `.config/grunt/`, unused bindings in
   the tests (#2)
+- Moved the tests from `src/test/any/` to `src/test/lib/`, as in
+  `grunt-nyc-mocha`; `copy:test` copies optional test input files from
+  `src/test/templates/` instead of `src/test/template/` (#5)
+- Adapted `AGENTS.md` to this plugin and added it to the repository (#5)
 
 ### Fixed
 
