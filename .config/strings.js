@@ -10,6 +10,7 @@ module.exports = {
   BUILD:    "build",
   BUILDWP:  "webpack_build",
   BUILDRO:  "rollup_build",
+  CHKOUTDATED: "check_outdated",
   CLEAN:    "clean",
   CONF:     "conf",
   CONFIG:   "config",
