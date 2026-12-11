@@ -30,6 +30,11 @@ All notable changes to this project will be documented in this file.
 - Removed stale API pages in `docs/api.md/` whose sources no longer exist: `lib.md`, `options/checkoutdated.md`, `tasks/checkoutdated.md` (#32)
 - `grunt test` runs `check_outdated` first, like the other plugins (#26)
 
+### Fixed
+
+- The package contains `AGENTS.md`, `AI.md` and `CHANGELOG.md`, which the
+  navigation lines of the README link to (#27)
+
 ## [2.0.0] - 2026-12-10
 
 ### Changed
