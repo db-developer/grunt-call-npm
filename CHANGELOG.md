@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
   documentation: every page ends with a markdownlint directive and has LF
   line endings (#30)
 - Removed stale API pages in `docs/api.md/` whose sources no longer exist: `lib.md`, `options/checkoutdated.md`, `tasks/checkoutdated.md` (#32)
+- `grunt test` runs `check_outdated` first, like the other plugins (#26)
 
 ## [2.0.0] - 2026-12-10
 
