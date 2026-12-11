@@ -21,3 +21,5 @@
     * [.runTask(grunt, task)](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.runTask) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/callnpm.md#module_grunt-call-npm/tasks/callnpm.registerMultiTask)
+
+<!-- markdownlint-disable-file -->

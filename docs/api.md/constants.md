@@ -23,3 +23,5 @@
 > The description used for the 'call_npm' multitask.
 
 **Default**: <code>&quot;Run npm commands from grunt.&quot;</code>  
+
+<!-- markdownlint-disable-file -->

@@ -2,7 +2,12 @@
 <br><a name="module_grunt-call-npm/tasks/callnpm"></a>
 
 ## grunt-call-npm/tasks/callnpm
-> src/lib/tasks/callnpm.js: grunt-call-npm> >  Implements the core logic of the `call_npm` Grunt multitask.> >  This module provides functionality to execute npm commands as part of a Grunt>  task, for reading config files, preparing task options and registering the task.
+> src/lib/tasks/callnpm.js: grunt-call-npm
+> 
+>  Implements the core logic of the `call_npm` Grunt multitask.
+> 
+>  This module provides functionality to execute npm commands as part of a Grunt
+>  task, for reading config files, preparing task options and registering the task.
 
 
 * [grunt-call-npm/tasks/callnpm](#module_grunt-call-npm/tasks/callnpm)
@@ -15,7 +20,8 @@
 <br><a name="module_grunt-call-npm/tasks/callnpm.execute"></a>
 
 ### grunt-call-npm/tasks/callnpm.execute(grunt, task, obj) ⇒ <code>Promise.&lt;Object&gt;</code>
-> Executes an npm command using the provided task options.>  'node --[node opts] call-npm --[opts]'
+> Executes an npm command using the provided task options.
+>  'node --[node opts] call-npm --[opts]'
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved object with execution details  
 **Throws**:
@@ -33,7 +39,14 @@
 <br><a name="module_grunt-call-npm/tasks/callnpm.runTask"></a>
 
 ### grunt-call-npm/tasks/callnpm.runTask(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code>
-> Runs the `call_npm` task for the given Grunt task instance.> >  This function performs the full execution pipeline:>    1. Converts task-specific options into an options object via `toArgs`.>    2. Executes npm with the resolved options using `execute`.> >  It returns a Promise that resolves once the task has completed, either>  successfully or with a Rollup instance.
+> Runs the `call_npm` task for the given Grunt task instance.
+> 
+>  This function performs the full execution pipeline:
+>    1. Converts task-specific options into an options object via `toArgs`.
+>    2. Executes npm with the resolved options using `execute`.
+> 
+>  It returns a Promise that resolves once the task has completed, either
+>  successfully or with a Rollup instance.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved object containing task options and spawn result (if executed)  
 **Throws**:
@@ -50,7 +63,13 @@
 <br><a name="module_grunt-call-npm/tasks/callnpm.createTaskFunction"></a>
 
 ### grunt-call-npm/tasks/callnpm.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
-> Creates the function Grunt calls when the `call_npm` task runs.> >  Grunt ignores a Promise returned by a task function. The created>  function therefore marks itself as asynchronous with `this.async()`>  and finishes the task only after `run` has settled: with `done()` if>  it resolves, with `done( false )` after logging the error if it>  rejects or throws.
+> Creates the function Grunt calls when the `call_npm` task runs.
+> 
+>  Grunt ignores a Promise returned by a task function. The created
+>  function therefore marks itself as asynchronous with `this.async()`
+>  and finishes the task only after `run` has settled: with `done()` if
+>  it resolves, with `done( false )` after logging the error if it
+>  rejects or throws.
 
 **Returns**: <code>function</code> - The task function; Grunt calls it with the task as `this`.  
 **Throws**:
@@ -67,10 +86,17 @@
 <br><a name="module_grunt-call-npm/tasks/callnpm.registerMultiTask"></a>
 
 ### grunt-call-npm/tasks/callnpm.registerMultiTask(grunt)
-> Registers the `call_npm` multitask with Grunt.> >  This is the main integration point for `grunt-call-npm` in a Gruntfile.>  The task function comes from `createTaskFunction`: it delegates to>  `runTask`, lets Grunt wait until the run has finished, and logs and>  fails the task if the run fails.
+> Registers the `call_npm` multitask with Grunt.
+> 
+>  This is the main integration point for `grunt-call-npm` in a Gruntfile.
+>  The task function comes from `createTaskFunction`: it delegates to
+>  `runTask`, lets Grunt wait until the run has finished, and logs and
+>  fails the task if the run fails.
 
 
 | Param | Type | Description |
 | --- | --- | --- |
 | grunt | <code>grunt</code> | The Grunt runtime instance. |
 
+
+<!-- markdownlint-disable-file -->

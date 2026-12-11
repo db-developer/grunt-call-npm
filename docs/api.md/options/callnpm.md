@@ -2,7 +2,10 @@
 <br><a name="module_grunt-call-npm/options/callnpm"></a>
 
 ## grunt-call-npm/options/callnpm
-> src/lib/options/callnpm.js: grunt-call-npm> >   Provides default options and arguments for executing npm commands>   from Grunt tasks.
+> src/lib/options/callnpm.js: grunt-call-npm
+> 
+>   Provides default options and arguments for executing npm commands
+>   from Grunt tasks.
 
 
 * [grunt-call-npm/options/callnpm](#module_grunt-call-npm/options/callnpm)
@@ -23,7 +26,10 @@
 <br><a name="module_grunt-call-npm/options/callnpm.getOptions"></a>
 
 ### grunt-call-npm/options/callnpm.getOptions() ⇒ <code>Object</code>
-> Returns the default options for the `call_npm` task.> >  These defaults are used as a base and will be merged with>  task-specific options provided via `task.options()`.
+> Returns the default options for the `call_npm` task.
+> 
+>  These defaults are used as a base and will be merged with
+>  task-specific options provided via `task.options()`.
 
 **Returns**: <code>Object</code> - default options object  
 **Properties**
@@ -39,9 +45,21 @@
 <br><a name="module_grunt-call-npm/options/callnpm.getNpmCli"></a>
 
 ### grunt-call-npm/options/callnpm.getNpmCli([env], [execPath], [platform], [exists]) ⇒ <code>string</code> \| <code>null</code>
-> Returns the path of npm's command line script `npm-cli.js`.> >  The script is searched in this order:>    1. `env.npm_execpath`, if it names an existing `npm-cli.js` (npm sets>       it when it runs Grunt; `npx` may set it to `npx-cli.js` instead).>    2. Next to the Node.js binary: `<dir>/node_modules/npm/bin/npm-cli.js`>       on Windows, `<dir>/../lib/node_modules/npm/bin/npm-cli.js` elsewhere.> >  A parameter that is `null` or `undefined` falls back to the current>  process (`process.env`, `process.execPath`, `process.platform`) and to>  `fs.existsSync`.
+> Returns the path of npm's command line script `npm-cli.js`.
+> 
+>  The script is searched in this order:
+>    1. `env.npm_execpath`, if it names an existing `npm-cli.js` (npm sets
+>       it when it runs Grunt; `npx` may set it to `npx-cli.js` instead).
+>    2. Next to the Node.js binary: `<dir>/node_modules/npm/bin/npm-cli.js`
+>       on Windows, `<dir>/../lib/node_modules/npm/bin/npm-cli.js` elsewhere.
+> 
+>  A parameter that is `null` or `undefined` falls back to the current
+>  process (`process.env`, `process.execPath`, `process.platform`) and to
+>  `fs.existsSync`.
 
-**Returns**: <code>string</code> \| <code>null</code> - Path of `npm-cli.js`, or `null` if it is not                                found and the platform is not Windows (then                                `npm` itself can be spawned without a shell)  
+**Returns**: <code>string</code> \| <code>null</code> - Path of `npm-cli.js`, or `null` if it is not
+                                found and the platform is not Windows (then
+                                `npm` itself can be spawned without a shell)  
 **Throws**:
 
 - <code>Error</code> If `npm-cli.js` is not found on Windows
@@ -58,7 +76,8 @@
 <br><a name="module_grunt-call-npm/options/callnpm.toCommand"></a>
 
 ### grunt-call-npm/options/callnpm.toCommand(npmcli, cmd, [args]) ⇒ <code>Object</code>
-> Returns the command and arguments that run `npm <cmd> <args>` without>  a shell, which avoids the deprecation warning DEP0190 (issue #6).
+> Returns the command and arguments that run `npm <cmd> <args>` without
+>  a shell, which avoids the deprecation warning DEP0190 (issue #6).
 
 **Returns**: <code>Object</code> - `{ cmd, args }` for `grunt.util.spawn`  
 
@@ -72,7 +91,12 @@
 <br><a name="module_grunt-call-npm/options/callnpm.toArgs"></a>
 
 ### grunt-call-npm/options/callnpm.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
-> Converts task-specific options for the `call_npm` task into>  a plain options object used for executing Rollup.> >  If an `options` object is provided explicitly, it will be deep-cloned>  using `structuredClone()` to prevent unintended mutations.>  Otherwise, task options are resolved via `getTaskOptions()`.
+> Converts task-specific options for the `call_npm` task into
+>  a plain options object used for executing Rollup.
+> 
+>  If an `options` object is provided explicitly, it will be deep-cloned
+>  using `structuredClone()` to prevent unintended mutations.
+>  Otherwise, task options are resolved via `getTaskOptions()`.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved options object  
 **Throws**:
@@ -86,3 +110,5 @@
 | task | <code>grunt.task</code> | The current Grunt task instance |
 | [options] | <code>Object</code> | Optional task options override |
 
+
+<!-- markdownlint-disable-file -->
