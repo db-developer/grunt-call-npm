@@ -39,7 +39,10 @@
   "files": [
     "docs",
     "tasks",
-    "lib"
+    "lib",
+    "AGENTS.md",
+    "AI.md",
+    "CHANGELOG.md"
   ],
   "bugs": {
     "url": "https://github.com/db-developer/grunt-call-npm/issues"
