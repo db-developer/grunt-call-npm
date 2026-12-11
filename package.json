@@ -1,6 +1,6 @@
 {
   "name": "grunt-call-npm",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "run npm commands (like install or update) from grunt.",
   "author": {
     "name": "Daniel Perez Alvarez",
