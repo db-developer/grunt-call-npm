@@ -35,6 +35,7 @@ inside Grunt-based build pipelines.
   - [Build grunt-call-npm from scratch](docs/grunt.md#building)
   - [NPM integration of grunt-call-npm](docs/grunt.md#npm_integration)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
+  - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-call-npm](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
