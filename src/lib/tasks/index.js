@@ -23,7 +23,7 @@ const callnpm = require( "./callnpm" );
  *
  *  This function is the main entry point to integrate `grunt-call-npm`
  *  into a Gruntfile. Internally, it forwards to
- *  [callnpm.registerMultiTask]{@link ./callnpm.md#.registerMultiTask}.
+ *  [callnpm.registerMultiTask]{@link module:grunt-call-npm/tasks/callnpm.registerMultiTask}.
  *
  *  @function module:grunt-call-npm/tasks.registerMultiTask
  *  @param  {grunt} grunt - The Grunt runtime instance.

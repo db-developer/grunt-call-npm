@@ -17,8 +17,8 @@
 >  entry point for integrating the plugin into a Gruntfile.
 > 
 >  This is a re-export of function 
->  [registerMultiTask](tasks/index.md#.registerMultiTask)
->  published by module [tasks](tasks/index.md)
+>  [registerMultiTask](tasks/index.md#module_grunt-call-npm/tasks.registerMultiTask)
+>  published by module [tasks](tasks/index.md#module_grunt-call-npm/tasks)
 
 
 | Param | Type | Description |
