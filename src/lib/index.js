@@ -23,8 +23,8 @@ const tasks = require( "./tasks" );
  *  entry point for integrating the plugin into a Gruntfile.
  *
  *  This is a re-export of function 
- *  [registerMultiTask]{@link tasks/index.md#.registerMultiTask}
- *  published by module [tasks]{@link tasks/index.md}
+ *  [registerMultiTask]{@link module:grunt-call-npm/tasks.registerMultiTask}
+ *  published by module [tasks]{@link module:grunt-call-npm/tasks}
  *
  *  @function module:grunt-call-npm.registerMultiTask
  *  @param  {grunt} grunt - The Grunt runtime instance.

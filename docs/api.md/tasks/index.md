@@ -17,7 +17,7 @@
 > 
 >  This function is the main entry point to integrate `grunt-call-npm`
 >  into a Gruntfile. Internally, it forwards to
->  [callnpm.registerMultiTask](./callnpm.md#.registerMultiTask).
+>  [callnpm.registerMultiTask](callnpm.md#module_grunt-call-npm/tasks/callnpm.registerMultiTask).
 
 
 | Param | Type | Description |

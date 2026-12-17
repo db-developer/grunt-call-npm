@@ -22,8 +22,8 @@ const callnpm = require( "./callnpm" );
  *  Converts task-specific options for the `call_npm` task into
  *  a plain options object used for executing NPM.
  *
- *  This is a re-export of function [toArgs]{@link callnpm.md#.toArgs}
- *  published by module [options/callnpm]{@link callnpm.md}
+ *  This is a re-export of function [toArgs]{@link module:grunt-call-npm/options/callnpm.toArgs}
+ *  published by module [options/callnpm]{@link module:grunt-call-npm/options/callnpm}
  *
  *  @function module:grunt-call-npm/options.toArgs
  *  @param   {grunt}        grunt    The Grunt runtime instance

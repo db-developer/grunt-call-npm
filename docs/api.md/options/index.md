@@ -16,8 +16,8 @@
 > Converts task-specific options for the `call_npm` task into
 >  a plain options object used for executing NPM.
 > 
->  This is a re-export of function [toArgs](callnpm.md#.toArgs)
->  published by module [options/callnpm](callnpm.md)
+>  This is a re-export of function [toArgs](callnpm.md#module_grunt-call-npm/options/callnpm.toArgs)
+>  published by module [options/callnpm](callnpm.md#module_grunt-call-npm/options/callnpm)
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved options object  
 
