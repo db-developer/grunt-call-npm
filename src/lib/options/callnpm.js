@@ -170,14 +170,11 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
   const  { cmd, args, dryrun, opts } = structuredClone(( task.options()));
   const  options  = { };
 
-  /* istanbul ignore else */
   if ( cmd    !== undefined ) { options.cmd    = cmd    }
-  /* istanbul ignore if */
   if ( args   !== undefined ) { options.args   = args   }
-  /* istanbul ignore if */
   if ( dryrun !== undefined ) { options.dryrun = dryrun }
 
-  options.opts = { ...dfltopts, ...(opts || /* istanbul ignore next */ {}) };
+  options.opts = { ...dfltopts, ...(opts || {}) };
   return { ...dfltargs, ...options };
 }
 
@@ -205,7 +202,6 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
   }
 
   options = options || module.exports.getTaskOptions(task);
-  /* istanbul ignore if - code should never be reached */
   if (( options === null ) || ( options === undefined )) {
     throw new Error(_STRINGS.ERROR_MSG_MISSING_OPTIONS);
   }

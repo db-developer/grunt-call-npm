@@ -21,9 +21,10 @@ All notable changes to this project will be documented in this file.
 
 ## [2.0.2] - \<date\>
 
-### Changed
+### Fixed
 
-- No changes yet
+- The README example sets the working directory with `opts.cwd`. It used
+  `cwd` directly in the options, which the task ignores (#71)
 
 ## [2.0.1] - 2026-12-11
 
