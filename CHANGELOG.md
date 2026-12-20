@@ -32,6 +32,9 @@ All notable changes to this project will be documented in this file.
   contributors and coding agents that work on the repository, and the API
   pages document internal modules that the package ships only as a bundle.
   The links from `README.md` lead to the repository (#73)
+- `package.json` names the maintainer as `author` and the author of the
+  original project `grunt-npm-command` in `contributors`; `homepage` is
+  `https://www.slashlib.org/grunt-call-npm` (#76)
 
 ### Removed
 
