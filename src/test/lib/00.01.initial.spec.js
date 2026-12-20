@@ -3,16 +3,21 @@
  *
  *  Initial tests - to be run in advance to any other test.
  *
- */ // use nodes default assertions
-const assert = require( "assert" );
+ */
+"use strict";
+
+const assert    = require( "assert" ); // use nodes default assertions
 const constants = require( "./00.00.constants" );
 
-describe( "00.01.initial.spec.js", () => {
+describe( "00.01.initial.spec.js", function () {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#58)
-  before( async () => { await constants.env; });
+  before( function ( done ) {
+    constants.env.then(() => { done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
-  describe( "Testing for prerequisites.", () => {
-    it( "Check for availability of assertion library 'expect.js'", () => {
+  describe( "Testing for prerequisites.", function () {
+    it( "Check for availability of assertion library 'expect.js'", function () {
         assert.doesNotThrow(() => {
            require( "expect.js" );
         }, undefined, "Missing assertion framework 'expect.js'" );

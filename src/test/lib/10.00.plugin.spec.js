@@ -1,23 +1,36 @@
 /**
  *  © 2024, slashlib.org.
  */
+"use strict";
+
 const expect    = require( "expect.js"   );
 const constants = require( "./00.00.constants" );
 const plugin    = require( "../../tasks/tasks" );
 
-describe( "10.00.plugin.spec.js - Testing grunt plugin interface 'tasks/tasks.js'", () => {
+describe( "10.00.plugin.spec.js - Testing grunt plugin interface 'tasks/tasks.js'", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#58)
-  before( async () => { env = await constants.env; });
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
-  describe( "Testing exports of module 'tasks/tasks'", () => {
-    it( "'plugin' should exist", () => {
+  describe( "Testing exports of module 'tasks/tasks'", function () {
+    it( "'plugin' should exist", function () {
         expect( plugin ).not.to.be( undefined  );
         expect( plugin ).not.to.be( null       );
         expect( plugin ).to.be.a(   "function" );
     });
-    it( "'plugin' should register", () => {
+    it( "'plugin' should register the multitask 'call_npm'", function () {
+        const calls = [ ];
+        plugin({ registerMultiTask: ( ...args ) => { calls.push( args ); }});
+        expect( calls.length    ).to.be( 1 );
+        expect( calls[ 0 ][ 0 ] ).to.be( "call_npm" );
+        expect( calls[ 0 ][ 1 ] ).to.be.a( "string"   );
+        expect( calls[ 0 ][ 2 ] ).to.be.a( "function" );
+    });
+    it( "'plugin' should be callable with parameter 'grunt' {grunt}", function () {
         expect(() => { plugin( env.grunt ) }).not.to.throwException(/* ( error ) => { console.log( "....", error )} */);
     });
   });
