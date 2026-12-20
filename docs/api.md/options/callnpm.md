@@ -97,13 +97,22 @@
 >  The returned object is a merge of the default options and the
 >  options provided via `task.options()`.
 > 
->  A deep clone is used to avoid side effects caused by Grunt's
->  internal option handling in multi-task environments.
+>  Note:
+>  - The options of the task are validated as the knowledge-base note
+>    'strict grunt plugin conventions', section "Option values", defines it
+>    (#97): not set, `undefined` and `null` apply the default; unknown keys
+>    are ignored; any other invalid value throws.
+>  - Exception: properties of `opts` that the plugin does not know are passed
+>    on unchanged; they are options of `child_process::spawn`.
+>  - The values of `opts.env` and the content of `opts.stdio` are not
+>    checked; Node.js validates them.
+>  - The options of the task are not changed; arrays and `opts.env` are copied.
 
 **Returns**: <code>Object</code> - Resolved task options; `exec` only if it is set  
 **Throws**:
 
-- <code>TypeError</code> If option `exec` is set and no non-empty string
+- <code>TypeError</code> If an option has an invalid value, with the message
+                             `Invalid option '<path>': expected <valid values>, got <value>`
 
 
 | Param | Type | Description |
@@ -117,15 +126,15 @@
 > Converts task-specific options for the `call_npm` task into
 >  a plain options object used for executing npm.
 > 
->  If an `options` object is provided explicitly, it will be deep-cloned
->  using `structuredClone()` to prevent unintended mutations.
->  Otherwise, task options are resolved via `getTaskOptions()`.
+>  Without `options`, the options of `task` are resolved and validated by
+>  `getTaskOptions()` before the command is built (#97). `options`, if
+>  given, must be a result of `getTaskOptions()`; it is not validated again.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved options object  
 **Throws**:
 
 - <code>Error</code> If required parameters are missing
-- <code>TypeError</code> If option `exec` of the task is invalid
+- <code>TypeError</code> If an option of the task has an invalid value
 
 
 | Param | Type | Description |

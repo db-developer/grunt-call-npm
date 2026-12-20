@@ -45,16 +45,86 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Returns the value of option `exec`; `undefined` if it is not set.
- *  Throws a TypeError if it is no non-empty string.
+ *  Returns whether `value` is a non-empty string.
  *  @ignore
  */
-function _toExec( value ) {
-  if (( value === undefined ) || ( value === null )) { return undefined; }
-  if (( typeof value !== "string" ) || ( value.length === 0 )) {
-    throw new TypeError( `Invalid option 'exec': expected a non-empty string, got ${ util.inspect( value )}` );
-  }
+function _isNonEmptyString( value ) {
+  return ( typeof value === "string" ) && ( value.length > 0 );
+}
+
+/**
+ *  Returns whether `value` is a plain object: its prototype is
+ *  `Object.prototype` or `null`.
+ *  @ignore
+ */
+function _isPlainObject( value ) {
+  if (( typeof value !== "object" ) || ( value === null )) { return false; }
+  const proto = Object.getPrototypeOf( value );
+  return ( proto === Object.prototype ) || ( proto === null );
+}
+
+/**
+ *  The kinds of option values: the valid values (for the error message)
+ *  and the test for them (#97).
+ *  `process.env` is no plain object, but a valid environment.
+ *  @ignore
+ */
+const _KINDS = {
+  boolean:  { expected: "true or false",
+              test:     ( value ) => typeof value === "boolean" },
+  string:   { expected: "a non-empty string",
+              test:     _isNonEmptyString },
+  strings:  { expected: "an array of strings",
+              test:     ( value ) => Array.isArray( value ) && value.every(( item ) => typeof item === "string" ) },
+  env:      { expected: "an object",
+              test:     ( value ) => _isPlainObject( value ) || ( value === process.env ) },
+  stdio:    { expected: "a non-empty string or an array",
+              test:     ( value ) => _isNonEmptyString( value ) || Array.isArray( value ) }
+};
+
+/**
+ *  Returns the error for an invalid option value.
+ *  @ignore
+ */
+function _invalid( path, expected, value ) {
+  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
+}
+
+/**
+ *  Returns whether `value` means "not set" (`undefined` or `null`).
+ *  @ignore
+ */
+function _isUnset( value ) {
+  return ( value === undefined ) || ( value === null );
+}
+
+/**
+ *  Returns the option object `value`; `{ }` if it is not set.
+ *  Throws a TypeError if it is no plain object.
+ *  @ignore
+ */
+function _object( value, path ) {
+  if ( _isUnset( value )) { return { }; }
+  if ( ! _isPlainObject( value )) { throw _invalid( path, "an object", value ); }
   return value;
+}
+
+/**
+ *  Copies the known keys of `schema` from `source` into `defaults`, after
+ *  checking their values. Unset values keep the default, unknown keys of
+ *  `source` are ignored, arrays are copied.
+ *  @ignore
+ */
+function _take( source, prefix, defaults, schema ) {
+  for ( const [ key, kind ] of Object.entries( schema )) {
+    const value = source[ key ];
+    if ( _isUnset( value )) { continue; }
+    if ( ! _KINDS[ kind ].test( value )) {
+      throw _invalid( `${ prefix }${ key }`, _KINDS[ kind ].expected, value );
+    }
+    defaults[ key ] = Array.isArray( value ) ? [ ...value ] : value;
+  }
+  return defaults;
 }
 
 /**
@@ -169,40 +239,48 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  The returned object is a merge of the default options and the
  *  options provided via `task.options()`.
  *
- *  A deep clone is used to avoid side effects caused by Grunt's
- *  internal option handling in multi-task environments.
+ *  Note:
+ *  - The options of the task are validated as the knowledge-base note
+ *    'strict grunt plugin conventions', section "Option values", defines it
+ *    (#97): not set, `undefined` and `null` apply the default; unknown keys
+ *    are ignored; any other invalid value throws.
+ *  - Exception: properties of `opts` that the plugin does not know are passed
+ *    on unchanged; they are options of `child_process::spawn`.
+ *  - The values of `opts.env` and the content of `opts.stdio` are not
+ *    checked; Node.js validates them.
+ *  - The options of the task are not changed; arrays and `opts.env` are copied.
  *
  *  @function module:grunt-call-npm/options/callnpm.getTaskOptions
  *  @param   {grunt.task} task  The current Grunt task instance
  *  @returns {Object}           Resolved task options; `exec` only if it is set
- *  @throws  {TypeError}        If option `exec` is set and no non-empty string
+ *  @throws  {TypeError}        If an option has an invalid value, with the message
+ *                              `Invalid option '<path>': expected <valid values>, got <value>`
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
-  const  dfltargs = structuredClone(module.exports.getArguments());
-  const  dfltopts = structuredClone(module.exports.getOptions());
+  const taskopts   = task.options();
+  const spawnopts  = _object( taskopts.opts, "opts" );
 
-  // get options from task and filter away unused properties
-  const  taskopts = task.options();
-  const  exec     = _toExec( taskopts.exec );   // before the clone, which rejects functions
-  const  { cmd, args, dryrun, opts } = structuredClone( taskopts );
-  const  options  = { };
-
-  if ( exec   !== undefined ) { options.exec   = exec   }
-  if ( cmd    !== undefined ) { options.cmd    = cmd    }
-  if ( args   !== undefined ) { options.args   = args   }
-  if ( dryrun !== undefined ) { options.dryrun = dryrun }
-
-  options.opts = { ...dfltopts, ...(opts || {}) };
-  return { ...dfltargs, ...options };
+  const options    = _take( taskopts, "", module.exports.getArguments(), {
+                       cmd:    "string",
+                       args:   "strings",
+                       dryrun: "boolean",
+                       exec:   "string" });
+  options.opts     = _take( spawnopts, "opts.", { ...spawnopts, ...module.exports.getOptions()}, {
+                       cwd:    "string",
+                       env:    "env",
+                       quiet:  "boolean",
+                       stdio:  "stdio" });
+  options.opts.env = { ...options.opts.env };
+  return options;
 }
 
 /**
  *  Converts task-specific options for the `call_npm` task into
  *  a plain options object used for executing npm.
  *
- *  If an `options` object is provided explicitly, it will be deep-cloned
- *  using `structuredClone()` to prevent unintended mutations.
- *  Otherwise, task options are resolved via `getTaskOptions()`.
+ *  Without `options`, the options of `task` are resolved and validated by
+ *  `getTaskOptions()` before the command is built (#97). `options`, if
+ *  given, must be a result of `getTaskOptions()`; it is not validated again.
  *
  *  @function module:grunt-call-npm/options/callnpm.toArgs
  *  @param   {grunt}        grunt    The Grunt runtime instance
@@ -210,7 +288,7 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  @param   {Object}      [options] Optional task options override
  *  @returns {Promise<Object>}       Resolved options object
  *  @throws  {Error}                 If required parameters are missing
- *  @throws  {TypeError}             If option `exec` of the task is invalid
+ *  @throws  {TypeError}             If an option of the task has an invalid value
  */
 module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {

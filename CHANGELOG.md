@@ -19,7 +19,7 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [2.1.0] - \<date\>
+## [3.0.0] - \<date\>
 
 ### Added
 
@@ -28,6 +28,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking:** the task checks every option before it starts npm and fails
+  with `Invalid option '<option>': expected <valid values>, got <value>`.
+  Values that were ignored or passed on before now fail, e.g.
+  `dryrun: "true"`, a string or a number in `args`, or an `opts` that is no
+  object. The README lists the valid values of every option (#97)
 - The package no longer contains `AGENTS.md` and `docs/`: they address
   contributors and coding agents that work on the repository, and the API
   pages document internal modules that the package ships only as a bundle.
@@ -49,6 +54,11 @@ All notable changes to this project will be documented in this file.
   (`cwd: '<path>' does not exist`) instead of `spawn <path>/node.exe ENOENT`.
   If npm cannot be started, the task fails like any other task, so `--force`
   continues with the next task (#86)
+- `null` for `cmd`, and `undefined` or `null` for `opts.cwd`, `opts.env` and
+  `opts.stdio`, apply the default. `cmd: null` ran `npm null`, the others made
+  the task fail (#97)
+- A function in the options no longer ends with a `DataCloneError` if the
+  option is unknown or passed on to `child_process::spawn` (#97)
 
 ## [2.0.1] - 2026-12-11
 
