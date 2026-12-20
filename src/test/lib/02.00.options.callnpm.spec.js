@@ -1,50 +1,55 @@
 /**
  *  © 2024, slashlib.org.
  */
+"use strict";
+
 const expect    = require( "expect.js"   );
 const constants = require( "./00.00.constants" );
 
-describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.js'", () => {
+describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.js'", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#58)
-  before( async () => { env = await constants.env; });
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
   const callnpm = require( "../../lib/options/callnpm" );
 
-  describe( "Testing exports of module 'options/callnpm'", () => {
-    it( "Function 'getArguments' should exist", () => {
+  describe( "Testing exports of module 'options/callnpm'", function () {
+    it( "Function 'getArguments' should exist", function () {
         expect( callnpm.getArguments ).not.to.be( undefined  );
         expect( callnpm.getArguments ).not.to.be( null       );
         expect( callnpm.getArguments ).to.be.a(   "function" );
     });
-    it( "Function 'getOptions' should exist", () => {
+    it( "Function 'getOptions' should exist", function () {
         expect( callnpm.getOptions     ).not.to.be( undefined  );
         expect( callnpm.getOptions     ).not.to.be( null       );
         expect( callnpm.getOptions     ).to.be.a(   "function" );
     });
-    it( "Function 'getTaskOptions' should exist", () => {
+    it( "Function 'getTaskOptions' should exist", function () {
         expect( callnpm.getTaskOptions ).not.to.be( undefined  );
         expect( callnpm.getTaskOptions ).not.to.be( null       );
         expect( callnpm.getTaskOptions ).to.be.a(   "function" );
     });
-    it( "Function 'toArgs' should exist", () => {
+    it( "Function 'toArgs' should exist", function () {
         expect( callnpm.toArgs         ).not.to.be( undefined  );
         expect( callnpm.toArgs         ).not.to.be( null       );
         expect( callnpm.toArgs         ).to.be.a(   "function" );
     });
-    it( "Function 'getNpmCli' should exist", () => {
+    it( "Function 'getNpmCli' should exist", function () {
         expect( callnpm.getNpmCli      ).not.to.be( undefined  );
         expect( callnpm.getNpmCli      ).not.to.be( null       );
         expect( callnpm.getNpmCli      ).to.be.a(   "function" );
     });
-    it( "Function 'toCommand' should exist", () => {
+    it( "Function 'toCommand' should exist", function () {
         expect( callnpm.toCommand      ).not.to.be( undefined  );
         expect( callnpm.toCommand      ).not.to.be( null       );
         expect( callnpm.toCommand      ).to.be.a(   "function" );
     });
   });
-  describe( "Testing function 'getNpmCli' of module 'options/callnpm'", () => {
+  describe( "Testing function 'getNpmCli' of module 'options/callnpm'", function () {
     const WINNODE   = "C:\\nodejs\\node.exe";
     const WINCLI    = "C:\\nodejs\\node_modules\\npm\\bin\\npm-cli.js";
     const NIXNODE   = "/usr/local/bin/node";
@@ -54,31 +59,31 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
     // file system stub: only the given paths exist
     const existing  = ( ...paths ) => ( file ) => paths.includes( file );
 
-    it( "should return 'npm_execpath' if it names an existing 'npm-cli.js'", () => {
+    it( "should return 'npm_execpath' if it names an existing 'npm-cli.js'", function () {
         const value = callnpm.getNpmCli({ npm_execpath: EXECCLI }, NIXNODE, "linux", existing( EXECCLI, NIXCLI ));
-        expect( value === EXECCLI ).to.be.ok();
+        expect( value ).to.be( EXECCLI );
     });
-    it( "should ignore 'npm_execpath' if it names 'npx-cli.js'", () => {
+    it( "should ignore 'npm_execpath' if it names 'npx-cli.js'", function () {
         const value = callnpm.getNpmCli({ npm_execpath: EXECNPX }, NIXNODE, "linux", existing( EXECNPX, NIXCLI ));
-        expect( value === NIXCLI ).to.be.ok();
+        expect( value ).to.be( NIXCLI );
     });
-    it( "should ignore 'npm_execpath' if the file does not exist", () => {
+    it( "should ignore 'npm_execpath' if the file does not exist", function () {
         const value = callnpm.getNpmCli({ npm_execpath: EXECCLI }, NIXNODE, "linux", existing( NIXCLI ));
-        expect( value === NIXCLI ).to.be.ok();
+        expect( value ).to.be( NIXCLI );
     });
-    it( "should find 'npm-cli.js' next to the Node.js binary on 'win32'", () => {
+    it( "should find 'npm-cli.js' next to the Node.js binary on 'win32'", function () {
         const value = callnpm.getNpmCli({ }, WINNODE, "win32", existing( WINCLI ));
-        expect( value === WINCLI ).to.be.ok();
+        expect( value ).to.be( WINCLI );
     });
-    it( "should find 'npm-cli.js' in '../lib/node_modules' of the Node.js binary on 'linux'", () => {
+    it( "should find 'npm-cli.js' in '../lib/node_modules' of the Node.js binary on 'linux'", function () {
         const value = callnpm.getNpmCli({ }, NIXNODE, "linux", existing( NIXCLI ));
-        expect( value === NIXCLI ).to.be.ok();
+        expect( value ).to.be( NIXCLI );
     });
-    it( "should return null if 'npm-cli.js' is not found on 'linux'", () => {
+    it( "should return null if 'npm-cli.js' is not found on 'linux'", function () {
         const value = callnpm.getNpmCli({ }, NIXNODE, "linux", existing());
         expect( value ).to.be( null );
     });
-    it( "should throw a descriptive error if 'npm-cli.js' is not found on 'win32'", () => {
+    it( "should throw a descriptive error if 'npm-cli.js' is not found on 'win32'", function () {
         expect(() => { callnpm.getNpmCli({ }, WINNODE, "win32", existing()); }).to.throwException(( error ) => {
           expect( error ).to.be.an( Error );
           expect( error.message ).to.contain( "npm-cli.js" );
@@ -86,51 +91,51 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         });
     });
     [ null, undefined ].forEach(( value ) => {
-      it( `should use the current process if all parameters are ${ value }`, () => {
+      it( `should use the current process if all parameters are ${ value }`, function () {
           const expected = callnpm.getNpmCli( process.env, process.execPath, process.platform, require( "fs" ).existsSync );
-          expect( callnpm.getNpmCli( value, value, value, value ) === expected ).to.be.ok();
+          expect( callnpm.getNpmCli( value, value, value, value )).to.be( expected );
       });
-      it( `should use 'process.env' if 'env' is ${ value }`, () => {
+      it( `should use 'process.env' if 'env' is ${ value }`, function () {
           const value2 = callnpm.getNpmCli( value, NIXNODE, "linux", existing( NIXCLI ));
-          expect( value2 === NIXCLI ).to.be.ok();
+          expect( value2 ).to.be( NIXCLI );
       });
-      it( `should use 'process.execPath' if 'execPath' is ${ value }`, () => {
+      it( `should use 'process.execPath' if 'execPath' is ${ value }`, function () {
           const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
-          expect( callnpm.getNpmCli({ }, value, process.platform, require( "fs" ).existsSync ) === expected ).to.be.ok();
+          expect( callnpm.getNpmCli({ }, value, process.platform, require( "fs" ).existsSync )).to.be( expected );
       });
-      it( `should use 'process.platform' if 'platform' is ${ value }`, () => {
+      it( `should use 'process.platform' if 'platform' is ${ value }`, function () {
           const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
-          expect( callnpm.getNpmCli({ }, process.execPath, value, require( "fs" ).existsSync ) === expected ).to.be.ok();
+          expect( callnpm.getNpmCli({ }, process.execPath, value, require( "fs" ).existsSync )).to.be( expected );
       });
-      it( `should use 'fs.existsSync' if 'exists' is ${ value }`, () => {
+      it( `should use 'fs.existsSync' if 'exists' is ${ value }`, function () {
           const expected = callnpm.getNpmCli({ }, process.execPath, process.platform, require( "fs" ).existsSync );
-          expect( callnpm.getNpmCli({ }, process.execPath, process.platform, value ) === expected ).to.be.ok();
+          expect( callnpm.getNpmCli({ }, process.execPath, process.platform, value )).to.be( expected );
       });
     });
   });
-  describe( "Testing function 'toCommand' of module 'options/callnpm'", () => {
-    it( "should run 'npm-cli.js' with the Node.js binary if 'npmcli' is given", () => {
+  describe( "Testing function 'toCommand' of module 'options/callnpm'", function () {
+    it( "should run 'npm-cli.js' with the Node.js binary if 'npmcli' is given", function () {
         const value = callnpm.toCommand( "/x/npm-cli.js", "config", [ "get", "zz qq" ]);
-        expect( value.cmd === process.execPath ).to.be.ok();
+        expect( value.cmd ).to.be( process.execPath );
         expect( value.args ).to.eql([ "/x/npm-cli.js", "config", "get", "zz qq" ]);
     });
     [ null, undefined ].forEach(( value ) => {
-      it( `should run 'npm' if 'npmcli' is ${ value }`, () => {
+      it( `should run 'npm' if 'npmcli' is ${ value }`, function () {
           const result = callnpm.toCommand( value, "config", [ "get", "zz qq" ]);
-          expect( result.cmd === "npm" ).to.be.ok();
+          expect( result.cmd ).to.be( "npm" );
           expect( result.args ).to.eql([ "config", "get", "zz qq" ]);
       });
-      it( `should pass no arguments after 'cmd' if 'args' is ${ value }`, () => {
+      it( `should pass no arguments after 'cmd' if 'args' is ${ value }`, function () {
           const result = callnpm.toCommand( "/x/npm-cli.js", "help", value );
           expect( result.args ).to.eql([ "/x/npm-cli.js", "help" ]);
       });
     });
   });
-  describe( "Testing function 'getArguments' of module 'options/callnpm'", () => {
-    it( "should be callable without parameters", () => {
+  describe( "Testing function 'getArguments' of module 'options/callnpm'", function () {
+    it( "should be callable without parameters", function () {
         expect(() => { callnpm.getArguments(); }).not.to.throwException();
     });
-    it( "should return an object literal {object} with properties 'cmd', 'args' and 'dryrun'", () => {
+    it( "should return an object literal {object} with properties 'cmd', 'args' and 'dryrun'", function () {
         const value = callnpm.getArguments();
         expect( value ).to.be.an( "object" );
         expect( value.cmd    ).not.to.be( undefined );
@@ -141,268 +146,256 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         expect( Array.isArray( value.args )).to.be.ok();
         expect( value.dryrun ).not.to.be( undefined );
         expect( value.dryrun ).not.to.be( null      );
-        expect( value.dryrun === false ).to.be.ok();
+        expect( value.dryrun ).to.be( false );
     });
   });
-  describe( "Testing function 'getOptions' of module 'options/callnpm'", () => {
-    it( "should be callable without parameters", () => {
+  describe( "Testing function 'getOptions' of module 'options/callnpm'", function () {
+    it( "should be callable without parameters", function () {
         expect(() => { callnpm.getOptions(); }).not.to.throwException();
     });
-    describe( "should return an object literal {object}", () => {
+    describe( "should return an object literal {object}", function () {
       const value = callnpm.getOptions();
-      it( "with properties 'cwd', 'env', 'quiet' and 'stdio', but without 'shell' (issue #6)", () => {
+      it( "with properties 'cwd', 'env', 'quiet' and 'stdio', but without 'shell' (issue #6)", function () {
           expect( value ).to.be.an( "object" );
           expect( value.cwd      ).not.to.be( undefined );
           expect( value.cwd      ).not.to.be( null      );
           expect( value.cwd      ).to.be.a(   "string"  );
-          expect( value.cwd === process.cwd()).to.be.ok();
+          expect( value.cwd      ).to.be( process.cwd());
           expect( value.env      ).not.to.be( undefined );
           expect( value.env      ).not.to.be( null      );
           expect( value.env      ).to.be.an(  "object"  );
           expect( value.quiet    ).not.to.be( undefined );
           expect( value.quiet    ).not.to.be( null      );
-          expect( value.quiet === false ).to.be.ok();
+          expect( value.quiet    ).to.be( false );
           expect( value.shell    ).to.be( undefined );
           expect( value.stdio    ).not.to.be( undefined );
           expect( value.stdio    ).not.to.be( null      );
           expect( value.stdio    ).to.be.a(   "string"  );
-          expect( value.stdio === "inherit" ).to.be.ok();
+          expect( value.stdio    ).to.be( "inherit" );
       });
     });
   });
-  describe( "Testing function 'getTaskOptions' of module 'options/callnpm'", () => {
-    it( "should not be callable without parameters", () => {
+  describe( "Testing function 'getTaskOptions' of module 'options/callnpm'", function () {
+    it( "should not be callable without parameters", function () {
         const errmsg = "Cannot read properties of undefined (reading 'options')";
         expect(() => { callnpm.getTaskOptions(); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
           expect( error.message ).to.be( errmsg );
         });
     });
-    it( "should be callable with parameter 'task' {grunt.task}", () => {
+    it( "should be callable with parameter 'task' {grunt.task}", function () {
         expect(() => { callnpm.getTaskOptions( env.task ); }).not.to.throwException();
     });
-    describe( "should return a value which", () => {
+    describe( "should return a value which", function () {
       let value;
 
-      before(() => { value = callnpm.getTaskOptions( env.task ); });
+      before( function () { value = callnpm.getTaskOptions( env.task ); });
       // console.log( env.task.data );
       // console.log( value );
-      it( "should be of type object", () => {
+      it( "should be of type object", function () {
           expect( value ).to.be.an( "object" );
       });
-      it( "should provide property 'cmd'", () => {
+      it( "should provide property 'cmd'", function () {
           // this value must match
           // .config/grunt/call_npm.js => always.options.cmd
           expect( value.cmd   ).not.to.be( undefined );
           expect( value.cmd   ).not.to.be( null      );
-          expect( value.cmd === "help" ).to.be.ok();
+          expect( value.cmd   ).to.be( "help" );
       });
-      it( "should provide property 'args'", () => {
+      it( "should provide property 'args'", function () {
           // this value must match the default property 
           // [] (see: lib/options/callnpm.js)
           expect( value.args   ).not.to.be( undefined );
           expect( value.args   ).not.to.be( null      );
           expect( Array.isArray( value.args )).to.be.ok();
       });
-      it( "should provide property 'dryrun'", () => {
+      it( "should provide property 'dryrun'", function () {
           // this value must match the default property
           // 'false' (see: lib/options/callnpm.js)
           expect( value.dryrun ).not.to.be( undefined );
           expect( value.dryrun ).not.to.be( null      );
-          expect( value.dryrun === false ).to.be.ok();
+          expect( value.dryrun ).to.be( false );
       });
-      it( "should provide property 'opts'", () => {
+      it( "should provide property 'opts'", function () {
           // this object literal must always exist
           expect( value.opts   ).not.to.be( undefined );
           expect( value.opts   ).not.to.be( null      );
           expect( value.opts   ).to.be.an(  "object"  );
       });
-      it( "should provide property 'opts.cwd'", () => {
+      it( "should provide property 'opts.cwd'", function () {
           // this value must match the default property 
           // 'process.cwd()' (see: lib/options/callnpm.js)
           expect( value.opts.cwd   ).not.to.be( undefined );
           expect( value.opts.cwd   ).not.to.be( null      );
-          expect( value.opts.cwd === process.cwd()).to.be.ok();
+          expect( value.opts.cwd   ).to.be( process.cwd());
       });
-      it( "should provide property 'opts.env'", () => {
+      it( "should provide property 'opts.env'", function () {
           // this value must match the default property 
           // 'process.env' (see: lib/options/callnpm.js)
           expect( value.opts.env   ).not.to.be( undefined );
           expect( value.opts.env   ).not.to.be( null      );
           expect( value.opts.env   ).to.be.an(  "object"  );
       });
-      it( "should provide property 'opts.quiet'", () => {
+      it( "should provide property 'opts.quiet'", function () {
           // this value must match the default property 
           // 'false' (see: lib/options/callnpm.js)
           expect( value.opts.quiet ).not.to.be( undefined );
           expect( value.opts.quiet ).not.to.be( null      );
-          expect( value.opts.quiet === true ).to.be.ok();
+          expect( value.opts.quiet ).to.be( true );
       });
-      it( "should not provide property 'opts.shell'", () => {
+      it( "should not provide property 'opts.shell'", function () {
           // neither the defaults nor .config/grunt/call_npm.js set 'shell' (issue #6)
           expect( value.opts.shell ).to.be( undefined );
       });
-      it( "should provide property 'opts.stdio'", () => {
+      it( "should provide property 'opts.stdio'", function () {
           // this value must match the default property 
           // 'false' (see: lib/options/callnpm.js)
           expect( value.opts.stdio ).not.to.be( undefined );
           expect( value.opts.stdio ).not.to.be( null      );
-          expect( value.opts.stdio === "inherit" ).to.be.ok();
+          expect( value.opts.stdio ).to.be( "inherit" );
       });
-      it( "should provide property 'opts.blubb'", () => {
+      it( "should provide property 'opts.blubb'", function () {
           // this value must match
           // .config/grunt/call_npm.js => always.options.opts.blubb
           expect( value.opts.blubb ).not.to.be( undefined );
           expect( value.opts.blubb ).not.to.be( null      );
-          expect( value.opts.blubb === "blubb" ).to.be.ok();
+          expect( value.opts.blubb ).to.be( "blubb" );
       });
     });
   });
-  describe( "Testing function 'toArgs' of module 'options/callnpm'", () => {
-    it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {
+  describe( "Testing function 'toArgs' of module 'options/callnpm'", function () {
+    it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
         const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'grunt'.";
-        expect(() => { callnpm.toArgs()
-                            .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                                  ( error ) => {
-                                    // console.log( error );
-                                    expect( error ).to.be.an( Error );
-                                    expect( error.message === errmsg ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        callnpm.toArgs()
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.an( Error );
+                       expect( error.message ).to.be( errmsg );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable without parameter 'task' {task} but get rejected", ( done ) => {
+    it( "should be callable without parameter 'task' {task} but get rejected", function ( done ) {
         const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'task'.";
-        expect(() => { callnpm.toArgs( env.grunt )
-                            .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                                  ( error ) => {
-                                    // console.log( error );
-                                    expect( error ).to.be.an( Error );
-                                    expect( error.message === errmsg ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        callnpm.toArgs( env.grunt )
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.an( Error );
+                       expect( error.message ).to.be( errmsg );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value ).to.be.an( "object" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
     /** *******************************************************************************************
      *
      *  Test options...
      *
      */// *****************************************************************************************
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value ).to.be.an( "object" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.cwd.startsWith( process.cwd())).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.cwd.startsWith( process.cwd())).to.be.ok();
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun undefined (filtered))", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.dryrun  ).to.be( undefined );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun undefined (filtered))", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.dryrun  ).to.be( undefined );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.quiet === false)", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.quiet === true ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.quiet === false)", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.quiet ).to.be( true );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.shell === undefined)", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.shell ).to.be( undefined );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.shell === undefined)", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.shell ).to.be( undefined );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve with the command built by 'toCommand'", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    const expected = callnpm.toCommand( callnpm.getNpmCli(), "help", [ ]);
-                                    expect( value.cmd === expected.cmd ).to.be.ok();
-                                    expect( value.args ).to.eql( expected.args );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve with the command built by 'toCommand'", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       const expected = callnpm.toCommand( callnpm.getNpmCli(), "help", [ ]);
+                       expect( value.cmd  ).to.be(  expected.cmd  );
+                       expect( value.args ).to.eql( expected.args );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.stdio === 'inherit')", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.stdio === "inherit" ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.stdio === 'inherit')", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.stdio ).to.be( "inherit" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.blubb === 'blubb')", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value      ).to.be.an( "object" );
-                                    expect( value.opts ).to.be.an( "object" );
-                                    expect( value.opts.blubb === "blubb" ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.blubb === 'blubb')", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value      ).to.be.an( "object" );
+                       expect( value.opts ).to.be.an( "object" );
+                       expect( value.opts.blubb ).to.be( "blubb" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === true)", ( done ) => {
-        expect(() => { callnpm.toArgs( env.grunt, env.task, { cmd: "help", args: [], dryrun: true } )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value       ).to.be.an( "object" );
-                                    expect( value.dryrun === true ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === true)", function ( done ) {
+        callnpm.toArgs( env.grunt, env.task, { cmd: "help", args: [], dryrun: true } )
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value       ).to.be.an( "object" );
+                       expect( value.dryrun ).to.be( true );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
   });
 });

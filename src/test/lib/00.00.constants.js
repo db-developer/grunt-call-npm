@@ -1,6 +1,8 @@
 /**
  *  © 2024, slashlib.org.
  */
+"use strict";
+
 const grunt = require( "grunt" );
 
 const name    = "call_npm";
