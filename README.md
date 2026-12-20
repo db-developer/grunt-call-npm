@@ -129,6 +129,9 @@ Grunt merges the options of the task level and of a target only at the top level
 sets `opts` replaces the whole `opts` of the task level: in the example above, `quiet: true` does
 not apply to the target `always`. Repeat the properties the target needs.
 
+The task fails if `opts.cwd` does not exist or is not a directory, e.g. with
+`cwd: './path/to/pkg' does not exist`. A dry run does not check the directory.
+
 For `npm <command>` and supported command-line arguments, see the
 [npm documentation](https://docs.npmjs.com/).
 
