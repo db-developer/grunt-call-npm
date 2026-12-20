@@ -24,7 +24,10 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
-- No fixes yet
+- If npm fails, the task names the npm command and its exit code
+  (`'npm run' failed with exit code 1`), or the signal that ended it, e.g.
+  after `opts.timeout`. It only printed `Error` unless the output of npm was
+  captured (#118)
 
 ### Security
 

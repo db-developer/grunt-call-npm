@@ -308,6 +308,7 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
   const retval  = {
     cmd:    command.cmd,
     args:   command.args,
+    npmcmd: options.cmd,        // named in the message if npm fails (#118)
     opts:   options.opts
   };
 

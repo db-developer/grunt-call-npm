@@ -142,6 +142,11 @@ not apply to the target `always`. Repeat the properties the target needs.
 The task fails if `opts.cwd` does not exist or is not a directory, e.g. with
 `cwd: './path/to/pkg' does not exist`. A dry run does not check the directory.
 
+If npm fails, the task names the npm command and the exit code, also with `quiet: true`, e.g.
+`'npm run' failed with exit code 1`. If `opts.timeout` ends npm, it names the signal:
+`'npm run' was ended by signal SIGTERM`. The message does not contain `args`; `grunt --verbose` shows
+the whole command line.
+
 For `npm <command>` and supported command-line arguments, see the
 [npm documentation](https://docs.npmjs.com/).
 

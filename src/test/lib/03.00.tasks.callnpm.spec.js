@@ -167,6 +167,64 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
+    // a config for the real 'grunt.util.spawn'; runs 'script' with Node.js in place of npm
+    const scriptconfig = ( script, opts, npmcmd = "run" ) => ({ cmd: process.execPath, args: [ "-e", script ], npmcmd, opts });
+
+    [ "ignore", "inherit", "pipe" ].forEach(( stdio ) => {
+      it( `should name the npm command and the exit code if 'stdio' is '${ stdio }' (#118)`, function ( done ) {
+          tasks.spawnAsync( env.grunt, scriptconfig( "process.exit( 3 )", { stdio }))
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error         ).to.be.an( Error );
+                       expect( error.message ).to.be( "'npm run' failed with exit code 3" );
+                       expect( error.cause   ).to.be.an( Error );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should append the captured output of stderr and keep the original error in 'cause' (#118)", function ( done ) {
+        tasks.spawnAsync( env.grunt, scriptconfig( "console.error( 'some reason' ); process.exitCode = 1;", { stdio: "pipe" }))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message       ).to.be( "'npm run' failed with exit code 1:\nsome reason" );
+                     expect( error.cause.message ).to.be( "some reason" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    it( "should name the signal if 'opts.timeout' ends the process (#118)", function ( done ) {
+        tasks.spawnAsync( env.grunt, scriptconfig( "setTimeout(() => { }, 10000 )", { stdio: "ignore", timeout: 100 }))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message ).to.be( "'npm run' was ended by signal SIGTERM" );
+                     expect( error.cause   ).to.be.an( Error );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null ].forEach(( npmcmd ) => {
+      it( `should name only npm if 'config.npmcmd' is ${ npmcmd } (#118)`, function ( done ) {
+          tasks.spawnAsync( env.grunt, { ...scriptconfig( "process.exit( 3 )", { stdio: "ignore" }), npmcmd })
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       expect( error.message ).to.be( "npm failed with exit code 3" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should pass on the error of Grunt if the command was not found (#118)", function ( done ) {
+        // Grunt searches a command without a path itself and starts no process if it does not find it
+        tasks.spawnAsync( env.grunt, { ...realconfig( __dirname, "no-such-command" ), npmcmd: "run" })
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message ).to.contain( "not found: no-such-command" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
   });
   describe( "Testing function 'execute' of module 'callnpm'", function () {
     // returns a new valid parameter 'obj'
@@ -209,9 +267,20 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                      ( error ) => {
                        // console.log( error );
                        expect( error ).to.be.an( Error );
+                       expect( error.message ).to.be( "'npm no-such-npm-command' failed with exit code 1" );
                        done();
                 })
                .catch(( error ) => { done( error ); });
+    }).timeout( 16000 );
+    it( "should name the npm command but not its arguments if 'opts.quiet' is true (#118)", function ( done ) {
+        const options = { cmd: "run", args: [ "no-such-script" ], opts: { quiet: true }};
+        tasks.runTask( env.grunt, { options: () => options })
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message ).to.be( "'npm run' failed with exit code 1" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     }).timeout( 16000 );
     it( "should be callable without parameters but get rejected", function ( done ) {
         const errmsg = "execute: Missing property 'obj.cmd'.";
