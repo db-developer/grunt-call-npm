@@ -48,6 +48,34 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
+    it( "should get rejected if 'obj' is null", function ( done ) {
+        const errmsg  = "execute: Missing property 'obj.cmd'.";
+        tasks.execute( env.grunt, env.task, null )
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     // console.log( error );
+                     expect( error ).to.be.an( Error );
+                     expect( error.message ).to.be( errmsg );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null ].forEach(( value ) => {
+      it( `should get rejected if 'grunt' is ${ value }`, function ( done ) {
+          callnpm.toArgs( env.grunt, env.task )
+                 .then(( obj ) => {
+                         obj.dryrun = true;
+                         return tasks.execute( value, env.task, obj )
+                                     .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                                           ( error  ) => {
+                                             // console.log( error );
+                                             expect( error ).to.be.a( TypeError );
+                                             done();
+                                      });
+                  })
+                 .catch(( error ) => { done( error ); });
+      });
+    });
     it( "should be callable with parameter 'obj' {object} but get rejected (0)", function ( done ) {
         const cmd     = "dummy";
         const errmsg  = "execute: Missing property 'obj.args'.";
@@ -129,6 +157,8 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
           return tasks.execute( env.grunt, env.task, obj )
                       .then(( value ) => {
                               // console.log( value );
+                              expect( value.opts.stdio ).to.be( "inherit" );
+                              expect( value.result     ).to.be( undefined );
                               done();
                        });
         }).catch(( error ) => { done( error ); });
@@ -142,32 +172,39 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
           return tasks.execute( env.grunt, env.task, obj )
                       .then(( value ) => {
                               // console.log( value );
+                              expect( value.opts.stdio ).to.be( "inherit" );
+                              expect( value.result     ).to.be( undefined );
                               done();
                        });
         }).catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.stdio === 'ignore')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.quiet === false, opts.stdio === 'ignore')", function ( done ) {
         const promise = callnpm.toArgs( env.grunt, env.task );
         promise.then(( obj ) => {
           obj.dryrun      = true;
+          obj.opts.quiet  = false;
           obj.opts.stdio  = "ignore";
           // console.log( "===>", obj );
           return tasks.execute( env.grunt, env.task, obj )
                       .then(( value ) => {
                               // console.log( value );
+                              expect( value.opts.stdio ).to.be( "ignore" );
+                              expect( value.result     ).to.be( undefined );
                               done();
                        });
         }).catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (opts.quiet === true, opts.stdio  = 'ignore')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (opts.quiet === true changes opts.stdio from 'inherit' to 'ignore')", function ( done ) {
         const promise = callnpm.toArgs( env.grunt, env.task );
         promise.then(( obj ) => {
           obj.opts.quiet  = true;
-          obj.opts.stdio  = "ignore";
+          obj.opts.stdio  = "inherit";
           // console.log( "===>", obj );
           return tasks.execute( env.grunt, env.task, obj )
                       .then(( value ) => {
                               // console.log( value );
+                              expect( value.opts.stdio ).to.be( "ignore" );
+                              expect( value.result     ).to.be.an( "object" );
                               done();
                        });
         }).catch(( error ) => { /* console.error( error ); */ done( error ); });
@@ -230,10 +267,36 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
+    it( "should get rejected if 'grunt' is null", function ( done ) {
+        const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'grunt'.";
+        tasks.runTask( null, env.task )
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     // console.log( error );
+                     expect( error ).to.be.an( Error );
+                     expect( error.message ).to.be( errmsg );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    it( "should get rejected if 'task' is null", function ( done ) {
+        const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'task'.";
+        tasks.runTask( env.grunt, null )
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     // console.log( error );
+                     expect( error ).to.be.an( Error );
+                     expect( error.message ).to.be( errmsg );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
     it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} and resolve", function ( done ) {
         tasks.runTask( env.grunt, env.task )
              .then(( value ) => {
                      // console.log( value );
+                     expect( value.opts.stdio ).to.be( "ignore" );
+                     expect( value.result     ).to.be.an( "object" );
                      done();
               })
              .catch(( error ) => { /* console.error( error ); */ done( error ); });
@@ -406,12 +469,16 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
   });
 
   describe( "Testing function 'registerMultiTask' of module 'callnpm'", function () {
-    const errmsg = "Cannot read properties of undefined (reading 'registerMultiTask')";
     it( "should not be callable without parameters", function () {
         expect(() => { tasks.registerMultiTask(); }).to.throwException(( error ) => {
           // console.log( error );
-          expect( error ).to.be.an( Error );
-          expect( error.message ).to.be( errmsg );
+          expect( error ).to.be.a( TypeError );
+        });
+    });
+    it( "should not be callable if 'grunt' is null", function () {
+        expect(() => { tasks.registerMultiTask( null ); }).to.throwException(( error ) => {
+          // console.log( error );
+          expect( error ).to.be.a( TypeError );
         });
     });
     it( "should be callable with parameter 'grunt' {grunt}", function () {

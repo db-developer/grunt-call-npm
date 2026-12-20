@@ -177,10 +177,13 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
   });
   describe( "Testing function 'getTaskOptions' of module 'options/callnpm'", function () {
     it( "should not be callable without parameters", function () {
-        const errmsg = "Cannot read properties of undefined (reading 'options')";
         expect(() => { callnpm.getTaskOptions(); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
-          expect( error.message ).to.be( errmsg );
+        });
+    });
+    it( "should not be callable if 'task' is null", function () {
+        expect(() => { callnpm.getTaskOptions( null ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
         });
     });
     it( "should be callable with parameter 'task' {grunt.task}", function () {
@@ -288,6 +291,30 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
+    it( "should get rejected if 'grunt' is null", function ( done ) {
+        const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'grunt'.";
+        callnpm.toArgs( null, env.task )
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.an( Error );
+                       expect( error.message ).to.be( errmsg );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+    });
+    it( "should get rejected if 'task' is null", function ( done ) {
+        const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'task'.";
+        callnpm.toArgs( env.grunt, null )
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.an( Error );
+                       expect( error.message ).to.be( errmsg );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+    });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
@@ -302,22 +329,13 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
      *  Test options...
      *
      */// *****************************************************************************************
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", function ( done ) {
-        callnpm.toArgs( env.grunt, env.task )
-               .then(( value ) => {
-                       // console.log( value );
-                       expect( value ).to.be.an( "object" );
-                       done();
-                })
-               .catch(( error ) => { done( error ); });
-    });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.cwd === process.cwd())", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
                        expect( value      ).to.be.an( "object" );
                        expect( value.opts ).to.be.an( "object" );
-                       expect( value.opts.cwd.startsWith( process.cwd())).to.be.ok();
+                       expect( value.opts.cwd ).to.be( process.cwd());
                        done();
                 })
                .catch(( error ) => { done( error ); });
@@ -326,9 +344,8 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
-                       expect( value      ).to.be.an( "object" );
-                       expect( value.opts ).to.be.an( "object" );
-                       expect( value.opts.dryrun  ).to.be( undefined );
+                       expect( value        ).to.be.an( "object" );
+                       expect( value.dryrun ).to.be( undefined );
                        done();
                 })
                .catch(( error ) => { done( error ); });

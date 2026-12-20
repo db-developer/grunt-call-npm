@@ -22,7 +22,15 @@ describe( "10.00.plugin.spec.js - Testing grunt plugin interface 'tasks/tasks.js
         expect( plugin ).not.to.be( null       );
         expect( plugin ).to.be.a(   "function" );
     });
-    it( "'plugin' should register", function () {
+    it( "'plugin' should register the multitask 'call_npm'", function () {
+        const calls = [ ];
+        plugin({ registerMultiTask: ( ...args ) => { calls.push( args ); }});
+        expect( calls.length    ).to.be( 1 );
+        expect( calls[ 0 ][ 0 ] ).to.be( "call_npm" );
+        expect( calls[ 0 ][ 1 ] ).to.be.a( "string"   );
+        expect( calls[ 0 ][ 2 ] ).to.be.a( "function" );
+    });
+    it( "'plugin' should be callable with parameter 'grunt' {grunt}", function () {
         expect(() => { plugin( env.grunt ) }).not.to.throwException(/* ( error ) => { console.log( "....", error )} */);
     });
   });
