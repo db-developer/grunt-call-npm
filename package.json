@@ -15,7 +15,6 @@
     }
   ],
   "license": "MIT",
-  "engineStrict": true,
   "engines": {
     "node": ">=24"
   },

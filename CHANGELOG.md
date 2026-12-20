@@ -33,6 +33,11 @@ All notable changes to this project will be documented in this file.
   pages document internal modules that the package ships only as a bundle.
   The links from `README.md` lead to the repository (#73)
 
+### Removed
+
+- Removed the field `engineStrict` from `package.json`; npm has ignored it
+  since npm 3. `engines.node` stays at `>=24` (#74)
+
 ### Fixed
 
 - The README example sets the working directory with `opts.cwd`. It used
