@@ -296,6 +296,25 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
           expect( value.cwd      ).to.be( undefined     );
           expect( value.opts.cwd ).to.be( process.cwd());
       });
+      it( "should return the value of 'exec' unchanged (issue #87)", function () {
+          const value = callnpm.getTaskOptions( taskstub({ exec: "../other npm/bin/npm-cli.js" }));
+          expect( value.exec ).to.be( "../other npm/bin/npm-cli.js" );
+      });
+      [ undefined, null ].forEach(( exec ) => {
+        it( `should not set 'exec' if it is ${ exec } (issue #87)`, function () {
+            const value = callnpm.getTaskOptions( taskstub({ exec }));
+            expect( value ).not.to.have.property( "exec" );
+        });
+      });
+      [[ "",          "''"             ], [ true, "true" ], [ false, "false" ], [ 0,  "0"  ], [ 5, "5" ],
+       [[ "a" ],      "[ 'a' ]"        ], [{ },   "{}"   ], [() => "a", "[Function (anonymous)]" ]].forEach(([ exec, printed ]) => {
+        it( `should throw a TypeError if 'exec' is ${ printed } (issue #87)`, function () {
+            expect(() => { callnpm.getTaskOptions( taskstub({ exec })); }).to.throwException(( error ) => {
+              expect( error ).to.be.a( TypeError );
+              expect( error.message ).to.be( `Invalid option 'exec': expected a non-empty string, got ${ printed }` );
+            });
+        });
+      });
       it( "should not change the options of the task", function () {
           const options = { cmd: "config", args: [ "get" ], opts: { quiet: true }};
           const value   = callnpm.getTaskOptions( taskstub( options ));
@@ -339,6 +358,31 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
              })
             .catch(( error ) => { done( error ); });
       });
+    });
+    it( "should run the npm of option 'exec' without searching for npm (issue #87)", function ( done ) {
+        const exec     = "/opt/other npm/bin/npm-cli.js";
+        const original = callnpm.getNpmCli;
+        callnpm.getNpmCli = () => { throw new Error( "Should not be called!" ); };
+        callnpm.toArgs( env.grunt, { options: () => ({ exec, cmd: "config", args: [ "get", "prefix" ]})})
+               .finally(() => { callnpm.getNpmCli = original; })
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value.cmd  ).to.be( process.execPath );
+                       expect( value.args ).to.eql([ exec, "config", "get", "prefix" ]);
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+    });
+    it( "should get rejected if 'exec' is invalid (issue #87)", function ( done ) {
+        callnpm.toArgs( env.grunt, { options: () => ({ exec: 5 })})
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.a( TypeError );
+                       expect( error.message ).to.contain( "'exec'" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
     });
     it( "should append 'args' unchanged, also arguments the plugin does not know", function ( done ) {
         const args = [ "--new-option", "some value", "--flag=1" ];

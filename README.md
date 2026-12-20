@@ -47,7 +47,8 @@ inside Grunt-based build pipelines.
 
 npm is not a dependency of this plugin, so its version follows your Node.js installation. If a newer
 npm offers an argument that this plugin does not know, pass it with the option [`args`](#usage): its
-content is appended unchanged to the npm command line.
+content is appended unchanged to the npm command line. To run a different npm than the one of your
+Node.js installation, set the option [`exec`](#how-npm-is-started).
 
 ## Getting started
 
@@ -114,6 +115,7 @@ module.exports = function ( grunt, options ) {
         args:   [],               // arguments appended to 'npm help'
                                   // passed on unchanged, also arguments of newer npm versions
         dryrun: true,             // prints the command without executing it
+        // exec: "/path/to/npm/bin/npm-cli.js", // runs a different npm (see "How npm is started")
         opts: {                   // replaces the 'opts' of the task level (see below)
           cwd:  "./path/to/pkg"   // working directory of the npm command
         }                         // default: process.cwd()
@@ -135,12 +137,31 @@ For `npm <command>` and supported command-line arguments, see the
 The task spawns the Node.js binary with npm's script `npm-cli.js` and no shell. It looks for the
 script in this order:
 
-1. the environment variable `npm_execpath`, if it names `npm-cli.js` (npm sets it when it runs Grunt)
-2. next to the Node.js binary: `node_modules/npm/bin/npm-cli.js` on Windows,
+1. the option `exec`, if it is set
+2. the environment variable `npm_execpath`, if it names `npm-cli.js` (npm sets it when it runs Grunt)
+3. next to the Node.js binary: `node_modules/npm/bin/npm-cli.js` on Windows,
    `../lib/node_modules/npm/bin/npm-cli.js` on Linux and macOS
 
 If the script is not found, the task spawns `npm` itself without a shell on Linux and macOS, and fails
 with an error that names the checked paths on Windows.
+
+Use `exec` to run a different npm, e.g. one installed as a `devDependency`. The package npm does not
+export the path of its script, so resolve its `package.json`:
+
+```javascript
+const path   = require( "path" );
+const npmdir = path.dirname( require.resolve( "npm/package.json" ));
+// ...
+options: { exec: path.join( npmdir, "bin", "npm-cli.js" )}
+```
+
+| Value of `exec` | Result |
+| --- | --- |
+| not set, `undefined`, `null` | the task searches for npm (steps 2 and 3) |
+| a non-empty string | the path to the `npm-cli.js` to run, passed on unchanged; a relative path refers to `opts.cwd` |
+| any other value | the task fails |
+
+`exec` names a script that the Node.js binary can run, not `npm.cmd` or the shell script `npm`.
 
 Do not set `opts.shell`. It is passed on to `child_process::spawn` unchanged: with a shell, Node.js
 only concatenates the arguments (deprecation warning DEP0190), and a Node.js path that contains spaces,
@@ -155,7 +176,7 @@ The public interface of the plugin is:
 - the task name `call_npm` and its registration with
   `grunt.loadNpmTasks( "grunt-call-npm" )`
 - the task options documented in section [usage](#usage) (`cmd`, `args`,
-  `dryrun` and `opts`), together with their defaults
+  `dryrun`, `exec` and `opts`), together with their defaults
 - the documented behavior: the task runs `npm <cmd> <args>` without a shell
   as described in [How npm is started](#how-npm-is-started), passes `opts`
   on to `child_process::spawn`, and fails if npm cannot be started or exits

@@ -396,6 +396,18 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
+    it( "should spawn the npm of option 'exec' (issue #87)", function ( done ) {
+        const exec  = "/opt/other npm/bin/npm-cli.js";
+        const grunt = spawnstub( null, { code: 0 });
+        tasks.runTask( grunt, { options: () => ({ exec, cmd: "config", args: [ "get", "prefix" ]})})
+             .then(( value ) => {
+                     // console.log( value );
+                     expect( grunt.calls.spawn[ 0 ].cmd  ).to.be( process.execPath );
+                     expect( grunt.calls.spawn[ 0 ].args ).to.eql([ exec, "config", "get", "prefix" ]);
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
     it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} and resolve", function ( done ) {
         tasks.runTask( env.grunt, env.task )
              .then(( value ) => {

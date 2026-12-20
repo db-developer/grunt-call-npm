@@ -102,6 +102,7 @@
 **Throws**:
 
 - <code>Error</code> If required parameters are missing
+- <code>TypeError</code> If option `exec` of the task is invalid
 
 
 | Param | Type | Description |
