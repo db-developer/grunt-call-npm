@@ -11,10 +11,31 @@
 
 
 * [grunt-call-npm/tasks/callnpm](#module_grunt-call-npm/tasks/callnpm)
+    * [.spawnAsync(grunt, config)](#module_grunt-call-npm/tasks/callnpm.spawnAsync) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.execute(grunt, task, obj)](#module_grunt-call-npm/tasks/callnpm.execute) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.runTask(grunt, task)](#module_grunt-call-npm/tasks/callnpm.runTask) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-call-npm/tasks/callnpm.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-call-npm/tasks/callnpm.registerMultiTask)
+
+
+<br><a name="module_grunt-call-npm/tasks/callnpm.spawnAsync"></a>
+
+### grunt-call-npm/tasks/callnpm.spawnAsync(grunt, config) ⇒ <code>Promise.&lt;Object&gt;</code>
+> Promisified adapter for `grunt.util.spawn`.
+> 
+>  Wraps the callback of `grunt.util.spawn` into a Promise, so that `execute`
+>  can await it.
+
+**Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the result object of Grunt, rejects
+                            with an Error if the process fails  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | The Grunt runtime |
+| config | <code>Object</code> | Spawn configuration, passed on to `grunt.util.spawn` |
+| config.cmd | <code>string</code> | Executable to run |
+| config.args | <code>Array.&lt;string&gt;</code> | Arguments passed to the executable |
+| config.opts | <code>Object</code> | Options of the spawn call (e.g. cwd, env, stdio) |
 
 
 <br><a name="module_grunt-call-npm/tasks/callnpm.execute"></a>

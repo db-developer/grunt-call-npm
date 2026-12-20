@@ -34,8 +34,113 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
         expect( tasks.registerMultiTask ).not.to.be( null       );
         expect( tasks.registerMultiTask ).to.be.a(   "function" );
     });
+    it( "Function 'spawnAsync' should exist", function () {
+        expect( tasks.spawnAsync ).not.to.be( undefined  );
+        expect( tasks.spawnAsync ).not.to.be( null       );
+        expect( tasks.spawnAsync ).to.be.a(   "function" );
+    });
+  });
+
+  // grunt stub: records log messages and spawn configurations; 'spawn' answers with 'error' and 'result'
+  function spawnstub( error, result ) {
+    const calls = { ok: [ ], verbose: [ ], spawn: [ ]};
+    return { calls,
+             log:     { ok: ( msg ) => { calls.ok.push( msg );      }},
+             verbose: { ok: ( msg ) => { calls.verbose.push( msg ); }},
+             util:    { spawn: ( config, callback ) => { calls.spawn.push( config ); callback( error, result ); }}};
+  }
+
+  describe( "Testing function 'spawnAsync' of module 'callnpm'", function () {
+    [ undefined, null ].forEach(( value ) => {
+      it( `should get rejected if 'grunt' is ${ value }`, function ( done ) {
+          tasks.spawnAsync( value, { })
+               .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                     ( error  ) => {
+                       // console.log( error );
+                       expect( error ).to.be.a( TypeError );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+      it( `should get rejected if 'config' is ${ value }`, function ( done ) {
+          tasks.spawnAsync( env.grunt, value )
+               .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                     ( error  ) => {
+                       // console.log( error );
+                       expect( error ).to.be.a( TypeError );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should pass 'config' to 'grunt.util.spawn' and resolve with the result", function ( done ) {
+        const config = { cmd: "node", args: [ ], opts: { }};
+        const result = { code: 0 };
+        const grunt  = spawnstub( null, result );
+        tasks.spawnAsync( grunt, config )
+             .then(( value ) => {
+                     expect( value                  ).to.be( result );
+                     expect( grunt.calls.spawn[ 0 ] ).to.be( config );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    it( "should get rejected with the error of 'grunt.util.spawn'", function ( done ) {
+        const failure = new Error( "spawn failed" );
+        tasks.spawnAsync( spawnstub( failure, { code: 1 }), { })
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error ).to.be( failure );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
   });
   describe( "Testing function 'execute' of module 'callnpm'", function () {
+    // returns a new valid parameter 'obj'
+    const execobj = ( dryrun ) => ({ cmd: "node", args: [ "npm-cli.js", "help" ], dryrun,
+                                     opts: { ...callnpm.getOptions(), cwd: "./path/to/pkg" }});
+
+    it( "should log with 'grunt.log.ok' and not spawn if 'dryrun' is true", function ( done ) {
+        const grunt = spawnstub( null, { code: 0 });
+        tasks.execute( grunt, env.task, execobj( true ))
+             .then(( value ) => {
+                     expect( grunt.calls.ok      ).to.eql([ "Will execute (stdio: 'inherit'): node npm-cli.js help" ]);
+                     expect( grunt.calls.verbose ).to.eql([ ]);
+                     expect( grunt.calls.spawn   ).to.eql([ ]);
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null, false ].forEach(( dryrun ) => {
+      it( `should log with 'grunt.verbose.ok' and spawn in 'opts.cwd' if 'dryrun' is ${ dryrun }`, function ( done ) {
+          const result = { code: 0 };
+          const grunt  = spawnstub( null, result );
+          tasks.execute( grunt, env.task, execobj( dryrun ))
+               .then(( value ) => {
+                       expect( grunt.calls.ok      ).to.eql([ ]);
+                       expect( grunt.calls.verbose ).to.eql([ "Will execute (stdio: 'inherit'): node npm-cli.js help" ]);
+                       expect( grunt.calls.spawn.length          ).to.be( 1 );
+                       expect( grunt.calls.spawn[ 0 ].opts.cwd ).to.be( "./path/to/pkg" );
+                       expect( value.result        ).to.be( result );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should get rejected if npm exits with a code other than 0", function ( done ) {
+        const options = { cmd: "no-such-npm-command", args: [ ], dryrun: false,
+                          opts: { ...callnpm.getOptions(), stdio: "pipe" }};
+        callnpm.toArgs( env.grunt, env.task, options )
+               .then(( obj ) => tasks.execute( env.grunt, env.task, obj ))
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error ).to.be.an( Error );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+    }).timeout( 16000 );
     it( "should be callable without parameters but get rejected", function ( done ) {
         const errmsg = "execute: Missing property 'obj.cmd'.";
         tasks.execute()

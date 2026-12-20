@@ -265,8 +265,91 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
           expect( value.opts.blubb ).to.be( "blubb" );
       });
     });
+    describe( "should resolve the options of a task stub (issue #71)", function () {
+      // task stub: 'options' returns the given task options
+      const taskstub = ( options ) => ({ options: () => options });
+
+      it( "should return the defaults if no option is set", function () {
+          const value = callnpm.getTaskOptions( taskstub({ }));
+          expect( value ).to.eql({ ...callnpm.getArguments(), opts: callnpm.getOptions()});
+      });
+      it( "should return the defaults if all options are undefined", function () {
+          const value = callnpm.getTaskOptions( taskstub({ cmd: undefined, args: undefined, dryrun: undefined, opts: undefined }));
+          expect( value ).to.eql({ ...callnpm.getArguments(), opts: callnpm.getOptions()});
+      });
+      it( "should return the default 'opts' if 'opts' is null", function () {
+          const value = callnpm.getTaskOptions( taskstub({ opts: null }));
+          expect( value.opts ).to.eql( callnpm.getOptions());
+      });
+      it( "should return the values of 'cmd', 'args' and 'dryrun' if they are set", function () {
+          const value = callnpm.getTaskOptions( taskstub({ cmd: "config", args: [ "get", "prefix" ], dryrun: true }));
+          expect( value.cmd    ).to.be(  "config" );
+          expect( value.args   ).to.eql([ "get", "prefix" ]);
+          expect( value.dryrun ).to.be(  true     );
+      });
+      it( "should override the default 'opts' property by property", function () {
+          const value = callnpm.getTaskOptions( taskstub({ opts: { cwd: "./path/to/pkg" }}));
+          expect( value.opts ).to.eql({ ...callnpm.getOptions(), cwd: "./path/to/pkg" });
+      });
+      it( "should ignore 'cwd' outside of 'opts' like any unknown option", function () {
+          const value = callnpm.getTaskOptions( taskstub({ cwd: "./path/to/pkg" }));
+          expect( value.cwd      ).to.be( undefined     );
+          expect( value.opts.cwd ).to.be( process.cwd());
+      });
+      it( "should not change the options of the task", function () {
+          const options = { cmd: "config", args: [ "get" ], opts: { quiet: true }};
+          const value   = callnpm.getTaskOptions( taskstub( options ));
+          value.args.push( "prefix" );
+          value.opts.quiet = false;
+          expect( options ).to.eql({ cmd: "config", args: [ "get" ], opts: { quiet: true }});
+      });
+    });
   });
   describe( "Testing function 'toArgs' of module 'options/callnpm'", function () {
+    // replaces 'getTaskOptions' of the options module while 'fn' runs
+    function withGetTaskOptions( getTaskOptions, fn ) {
+      const original = callnpm.getTaskOptions;
+      callnpm.getTaskOptions = getTaskOptions;
+      return Promise.resolve().then( fn ).finally(() => { callnpm.getTaskOptions = original; });
+    }
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should use the options of the task if 'options' is ${ value }`, function ( done ) {
+          const task     = { options: () => ({ cmd: "config", args: [ "get", "prefix" ], opts: { cwd: "./path/to/pkg" }})};
+          const expected = callnpm.toCommand( callnpm.getNpmCli(), "config", [ "get", "prefix" ]);
+          callnpm.toArgs( env.grunt, task, value )
+                 .then(( result ) => {
+                         // console.log( result );
+                         expect( result.cmd      ).to.be(  expected.cmd     );
+                         expect( result.args     ).to.eql( expected.args    );
+                         expect( result.opts.cwd ).to.be(  "./path/to/pkg" );
+                         done();
+                  })
+                 .catch(( error ) => { done( error ); });
+      });
+      it( `should get rejected if 'getTaskOptions' returns ${ value }`, function ( done ) {
+          const errmsg = "callnpm.js - Function 'toArgs': missing parameter 'options'.";
+          withGetTaskOptions(() => value, () => callnpm.toArgs( env.grunt, env.task ))
+            .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                  ( error  ) => {
+                    // console.log( error );
+                    expect( error ).to.be.an( Error );
+                    expect( error.message ).to.be( errmsg );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should append 'args' unchanged, also arguments the plugin does not know", function ( done ) {
+        const args = [ "--new-option", "some value", "--flag=1" ];
+        callnpm.toArgs( env.grunt, { options: () => ({ cmd: "install", args })})
+               .then(( value ) => {
+                       // console.log( value );
+                       expect( value.args.slice( -4 )).to.eql([ "install", ...args ]);
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+    });
     it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
         const errmsg  = "callnpm.js - Function 'toArgs': missing parameter 'grunt'.";
         callnpm.toArgs()

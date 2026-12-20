@@ -45,6 +45,30 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
+ *  Promisified adapter for `grunt.util.spawn`.
+ *
+ *  Wraps the callback of `grunt.util.spawn` into a Promise, so that `execute`
+ *  can await it.
+ *
+ *  @function module:grunt-call-npm/tasks/callnpm.spawnAsync
+ *  @param   {grunt}         grunt       The Grunt runtime
+ *  @param   {Object}        config      Spawn configuration, passed on to `grunt.util.spawn`
+ *  @param   {string}        config.cmd  Executable to run
+ *  @param   {Array<string>} config.args Arguments passed to the executable
+ *  @param   {Object}        config.opts Options of the spawn call (e.g. cwd, env, stdio)
+ *  @returns {Promise<Object>} Resolves with the result object of Grunt, rejects
+ *                             with an Error if the process fails
+ */
+module.exports.spawnAsync = function spawnAsync( grunt, config ) {
+  return new Promise(( resolve, reject ) => {
+    grunt.util.spawn( config, ( error, result ) => {
+      if ( error ) { reject( error );   }
+      else         { resolve( result ); }
+    });
+  });
+}
+
+/**
  *  Executes an npm command using the provided task options.
  *  'node --[node opts] call-npm --[opts]'
  *
@@ -81,23 +105,15 @@ module.exports.execute = async function execute( grunt, task, obj ) {
 
   const logmsg = `Will execute (stdio: '${ obj?.opts?.stdio }'): ${ obj?.cmd } ${ obj?.args.join( " " )}`;
       
-  /* istanbul ignore else */// Dry-run: just log
+  // Dry-run: just log
   if ( obj?.dryrun === true ) {
        grunt.log.ok( logmsg );
        return obj;
   }
   else grunt.verbose.ok( logmsg );
 
-  return new Promise((resolve, reject) => {
-    /* istanbul ignore next */
-    grunt.util.spawn( obj, ( error, result ) => {
-      if ( ! error ) {
-            obj.result = result;
-            resolve( obj );
-      }
-      else reject( error );
-    });
-  });
+  obj.result = await module.exports.spawnAsync( grunt, obj );
+  return obj;
 }
 
 /**

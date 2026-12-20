@@ -45,6 +45,10 @@ inside Grunt-based build pipelines.
 - Node.js \>= 24 (npm comes with the Node.js installation)
 - Grunt 1.x
 
+npm is not a dependency of this plugin, so its version follows your Node.js installation. If a newer
+npm offers an argument that this plugin does not know, pass it with the option [`args`](#usage): its
+content is appended unchanged to the npm command line.
+
 ## Getting started
 
 This guide assumes that you are already familiar with the use of
@@ -108,14 +112,20 @@ module.exports = function ( grunt, options ) {
       options: {
         cmd:    "help",           // will run 'npm help'
         args:   [],               // arguments appended to 'npm help'
-        cwd:    "./path/to/pkg",  // working directory of the npm command
-        dryrun: true              // prints the command without executing it
-        // opts: {...}            // overrides default 'opts' if defined
+                                  // passed on unchanged, also arguments of newer npm versions
+        dryrun: true,             // prints the command without executing it
+        opts: {                   // replaces the 'opts' of the task level (see below)
+          cwd:  "./path/to/pkg"   // working directory of the npm command
+        }                         // default: process.cwd()
       }
     }
   };
 };
 ```
+
+Grunt merges the options of the task level and of a target only at the top level. A target that
+sets `opts` replaces the whole `opts` of the task level: in the example above, `quiet: true` does
+not apply to the target `always`. Repeat the properties the target needs.
 
 For `npm <command>` and supported command-line arguments, see the
 [npm documentation](https://docs.npmjs.com/).
