@@ -41,6 +41,11 @@ file names. Some of them run npm for real (`npm help`,
 `npm config get`), so npm must be available. Run them with
 `npx grunt test`.
 
+The tests load `src/`, not the packed package. The workflow "Range test"
+(`.github/workflows/range-test.yml`) installs the packed plugin in an empty
+project and runs it there with the lowest supported Grunt version. It is
+started by hand, before every release.
+
 ## Code coverage
 
 `npx grunt coverage` runs the tests with code coverage, without the check
