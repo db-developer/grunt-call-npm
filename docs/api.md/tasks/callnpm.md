@@ -27,7 +27,9 @@
 >  can await it.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the result object of Grunt, rejects
-                            with an Error if the process fails  
+                            with an Error if the process cannot be started or
+                            fails. The message names `config.opts.cwd` if it does
+                            not exist or is not a directory (#86)  
 
 | Param | Type | Description |
 | --- | --- | --- |

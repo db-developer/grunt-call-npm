@@ -45,6 +45,10 @@ All notable changes to this project will be documented in this file.
 
 - The README example sets the working directory with `opts.cwd`. It used
   `cwd` directly in the options, which the task ignores (#71)
+- If `opts.cwd` does not exist or is not a directory, the task says so
+  (`cwd: '<path>' does not exist`) instead of `spawn <path>/node.exe ENOENT`.
+  If npm cannot be started, the task fails like any other task, so `--force`
+  continues with the next task (#86)
 
 ## [2.0.1] - 2026-12-11
 
