@@ -66,6 +66,26 @@ function _toSpawnError( error, cwd ) {
 }
 
 /**
+ *  Returns the error to report if npm was started, but failed.
+ *
+ *  The message of Grunt is only the captured output of stderr, which is empty
+ *  for `stdio: "inherit"` and `"ignore"`. The returned error names the npm
+ *  command and the exit code or the signal that ended the process, followed by
+ *  that output, and keeps the original error in `cause`. The arguments of the
+ *  command are left out on purpose. Without `child` (Grunt did not find the
+ *  command) `error` is returned unchanged.
+ *  @ignore
+ */
+function _toExitError( error, child, npmcmd ) {
+  if ( ! child ) { return error; }
+  const command = npmcmd ? `'npm ${ npmcmd }'` : "npm";
+  const reason  = child.signalCode ? `was ended by signal ${ child.signalCode }`
+                                   : `failed with exit code ${ child.exitCode }`;
+  const output  = error.message ? `:\n${ error.message }` : "";
+  return new Error( `${ command } ${ reason }${ output }`, { cause: error });
+}
+
+/**
  *  Promisified adapter for `grunt.util.spawn`.
  *
  *  Wraps the callback of `grunt.util.spawn` into a Promise, so that `execute`
@@ -77,17 +97,20 @@ function _toSpawnError( error, cwd ) {
  *  @param   {string}        config.cmd  Executable to run
  *  @param   {Array<string>} config.args Arguments passed to the executable
  *  @param   {Object}        config.opts Options of the spawn call (e.g. cwd, env, stdio)
+ *  @param   {string}        [config.npmcmd] The npm command, named in the message if it fails
  *  @returns {Promise<Object>} Resolves with the result object of Grunt, rejects
  *                             with an Error if the process cannot be started or
  *                             fails. The message names `config.opts.cwd` if it does
- *                             not exist or is not a directory (#86)
+ *                             not exist or is not a directory (#86), and the npm
+ *                             command with its exit code or signal if it fails (#118)
  */
 module.exports.spawnAsync = function spawnAsync( grunt, config ) {
   return new Promise(( resolve, reject ) => {
     const fail = ( error ) => { reject( _toSpawnError( error, config?.opts?.cwd )); };
+    let   child; // stays undefined if Grunt calls back before 'spawn' returns
     try {
-      const child = grunt.util.spawn( config, ( error, result ) => {
-        if ( error ) { reject( error );   }
+      child = grunt.util.spawn( config, ( error, result ) => {
+        if ( error ) { reject( _toExitError( error, child, config.npmcmd )); }
         else         { resolve( result ); }
       });
       // Grunt does not handle this event; there is no child if it did not find the command

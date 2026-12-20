@@ -29,7 +29,8 @@
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the result object of Grunt, rejects
                             with an Error if the process cannot be started or
                             fails. The message names `config.opts.cwd` if it does
-                            not exist or is not a directory (#86)  
+                            not exist or is not a directory (#86), and the npm
+                            command with its exit code or signal if it fails (#118)  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -38,6 +39,7 @@
 | config.cmd | <code>string</code> | Executable to run |
 | config.args | <code>Array.&lt;string&gt;</code> | Arguments passed to the executable |
 | config.opts | <code>Object</code> | Options of the spawn call (e.g. cwd, env, stdio) |
+| [config.npmcmd] | <code>string</code> | The npm command, named in the message if it fails |
 
 
 <br><a name="module_grunt-call-npm/tasks/callnpm.execute"></a>

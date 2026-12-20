@@ -390,6 +390,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                .then(( value ) => {
                        // console.log( value );
                        expect( value.args.slice( -4 )).to.eql([ "install", ...args ]);
+                       expect( value.npmcmd ).to.be( "install" );
                        done();
                 })
                .catch(( error ) => { done( error ); });
