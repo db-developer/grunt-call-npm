@@ -149,7 +149,8 @@ npm lists the packages:
 
 - `dist` packs with `shell:npm_pack` (grunt-shell), not with the task
   `call_npm:pack` of the other packages. That task is this plugin, and a
-  plugin does not run itself in its own build.
+  plugin does not run itself in its own build (see
+  [design decisions](design-decisions.md#grunt-packages-a-plugin-does-not-run-itself-in-its-own-build)).
 
 ### Consequences
 
