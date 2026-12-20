@@ -16,6 +16,7 @@
 
 const fs        = require( "fs"   );
 const path      = require( "path" );
+const util      = require( "util" );
 
 /**
  *  String table initializer
@@ -42,6 +43,19 @@ function _init_STRINGS() {
  *  @ignore
  */
 const _STRINGS = _init_STRINGS();
+
+/**
+ *  Returns the value of option `exec`; `undefined` if it is not set.
+ *  Throws a TypeError if it is no non-empty string.
+ *  @ignore
+ */
+function _toExec( value ) {
+  if (( value === undefined ) || ( value === null )) { return undefined; }
+  if (( typeof value !== "string" ) || ( value.length === 0 )) {
+    throw new TypeError( `Invalid option 'exec': expected a non-empty string, got ${ util.inspect( value )}` );
+  }
+  return value;
+}
 
 /**
  *  Returns the default arguments for call_npm task.
@@ -160,16 +174,20 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *
  *  @function module:grunt-call-npm/options/callnpmp.getTaskOptions
  *  @param   {grunt.task} task  The current Grunt task instance
- *  @returns {Object}           Resolved task options
+ *  @returns {Object}           Resolved task options; `exec` only if it is set
+ *  @throws  {TypeError}        If option `exec` is set and no non-empty string
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
   const  dfltargs = structuredClone(module.exports.getArguments());
   const  dfltopts = structuredClone(module.exports.getOptions());
 
   // get options from task and filter away unused properties
-  const  { cmd, args, dryrun, opts } = structuredClone(( task.options()));
+  const  taskopts = task.options();
+  const  exec     = _toExec( taskopts.exec );   // before the clone, which rejects functions
+  const  { cmd, args, dryrun, opts } = structuredClone( taskopts );
   const  options  = { };
 
+  if ( exec   !== undefined ) { options.exec   = exec   }
   if ( cmd    !== undefined ) { options.cmd    = cmd    }
   if ( args   !== undefined ) { options.args   = args   }
   if ( dryrun !== undefined ) { options.dryrun = dryrun }
@@ -192,6 +210,7 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  @param   {Object}      [options] Optional task options override
  *  @returns {Promise<Object>}       Resolved options object
  *  @throws  {Error}                 If required parameters are missing
+ *  @throws  {TypeError}             If option `exec` of the task is invalid
  */
 module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {
@@ -206,7 +225,8 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
     throw new Error(_STRINGS.ERROR_MSG_MISSING_OPTIONS);
   }
 
-  const command = module.exports.toCommand( module.exports.getNpmCli(), options.cmd, options.args );
+  const npmcli  = options.exec ?? module.exports.getNpmCli();
+  const command = module.exports.toCommand( npmcli, options.cmd, options.args );
   const retval  = {
     cmd:    command.cmd,
     args:   command.args,

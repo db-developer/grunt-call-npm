@@ -19,7 +19,12 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [2.0.2] - \<date\>
+## [2.1.0] - \<date\>
+
+### Added
+
+- New option `exec`: the path to the `npm-cli.js` of the npm to run, if it
+  is not the npm of the Node.js installation (#87)
 
 ### Fixed
 
