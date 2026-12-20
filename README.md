@@ -44,7 +44,11 @@ inside Grunt-based build pipelines.
 ## Requirements
 
 - Node.js \>= 24 (npm comes with the Node.js installation)
-- Grunt 1.x
+- Grunt \>= 1.0.0
+
+Grunt is a peer dependency: your project chooses its version, and npm installs it if it is missing.
+The lower bound above is the oldest version this plugin was tested with. Newer versions, also new
+major versions, are allowed but not tested; you use them at your own risk.
 
 npm is not a dependency of this plugin, so its version follows your Node.js installation. If a newer
 npm offers an argument that this plugin does not know, pass it with the option [`args`](#usage): its
@@ -212,8 +216,9 @@ The public interface of the plugin is:
   as described in [How npm is started](#how-npm-is-started), passes `opts`
   on to `child_process::spawn`, and fails if npm cannot be started or exits
   with a code other than 0
-- the supported Node.js version (`engines` in `package.json`) and Grunt
-  version
+- the supported Node.js version (`engines` in `package.json`) and the
+  lowest supported version of Grunt (`peerDependencies` in
+  `package.json`), see [Requirements](#requirements)
 
 Not part of the public interface:
 
@@ -227,7 +232,8 @@ Changes are classified as follows:
 - **Major:** removing or renaming the task or an option; changing a
   documented default; changing how npm is started in a way that breaks
   existing configurations; making the task fail where it succeeded before,
-  or the other way round; raising the minimum Node.js or Grunt version.
+  or the other way round; raising the minimum Node.js or Grunt version (the
+  lower bound of the peer dependency).
 - **Minor:** new options, additional accepted values for an option; marking
   an option as deprecated without removing it.
 - **Patch:** bug fixes that restore documented behavior; documentation;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT license.
  */
 
-// Note: This is used for running tests only!
+// Writes build/package.json without scripts and devDependencies (grunt build); peerDependencies stay (#69).
 module.exports = function ( grunt, options ) {
   return {
     options: {
@@ -17,7 +17,6 @@ module.exports = function ( grunt, options ) {
       merge: {
         "main":             "tasks/tasks.js",
         "scripts":          undefined,
-        "peerDependencies": undefined,
         "devDependencies":  undefined
       }
     }
