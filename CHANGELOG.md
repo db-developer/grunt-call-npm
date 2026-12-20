@@ -12,9 +12,7 @@ This file records every change that affects users of the package, including chan
 
 ### Changed
 
-- The header of `src/lib/options/index.js` and its API page no longer
-  describe the module as intended for external use; the modules in
-  `src/lib/` are not part of the public interface (#123)
+- No changes yet
 
 ### Deprecated
 
@@ -26,6 +24,22 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
+- No fixes yet
+
+### Security
+
+- No security fixes yet
+
+## [3.0.1] - 2026-12-20
+
+### Changed
+
+- The header of `src/lib/options/index.js` and its API page no longer
+  describe the module as intended for external use; the modules in
+  `src/lib/` are not part of the public interface (#123)
+
+### Fixed
+
 - If npm fails, the task names the npm command and its exit code
   (`'npm run' failed with exit code 1`), or the signal that ended it, e.g.
   after `opts.timeout`. It only printed `Error` unless the output of npm was
@@ -33,10 +47,6 @@ This file records every change that affects users of the package, including chan
 - Instances of classes in `opts` reach `child_process::spawn` unchanged, as
   documented. With an `AbortSignal` in `opts.signal`, the task failed with
   `Value of "this" must be of type EventTarget` (#120)
-
-### Security
-
-- No security fixes yet
 
 ## [3.0.0] - 2026-12-20
 
