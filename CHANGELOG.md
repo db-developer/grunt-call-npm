@@ -40,6 +40,9 @@ All notable changes to this project will be documented in this file.
 - `package.json` names the maintainer as `author` and the author of the
   original project `grunt-npm-command` in `contributors`; `homepage` is
   `https://www.slashlib.org/grunt-call-npm` (#76)
+- `grunt` is declared as a peer dependency, open upwards (`>=1.0.0`). Your
+  project chooses its version; npm installs it if it is missing. Newer
+  versions, also new major versions, are allowed but not tested (#69)
 
 ### Removed
 

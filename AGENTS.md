@@ -46,13 +46,16 @@ avoids the deprecation warning DEP0190 (issue #6). Do not reintroduce a
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs`,
   `path` and `util` stay external). `src/tasks/*.js` is copied into `build/tasks/`;
   `AI.md`, `CHANGELOG.md`, `LICENSE` and `README.md` are copied into
-  `build/`, which also gets a `package.json` without `devDependencies`,
-  `peerDependencies` and `scripts`. `build/` is the package root. The copy
+  `build/`, which also gets a `package.json` without `devDependencies` and
+  `scripts`; it keeps `peerDependencies`. `build/` is the package root. The copy
   step copies only what `files` in `package.json` lists; `AGENTS.md` and
   `docs/` do not belong in the package (a test checks both). `grunt dist`
   packs it into `dist/*.tgz`. No build results belong in the project root.
 - There are no runtime dependencies: npm comes with the Node.js
-  installation of the consuming project.
+  installation of the consuming project. `grunt` (`>=1.0.0`) is a peer
+  dependency, open upwards, and also a devDependency (rule: note `strict
+  grunt plugin conventions`, section "Tools and peer dependencies", in the
+  knowledge-base vault).
 
 ---
 
