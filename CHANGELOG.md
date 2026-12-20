@@ -12,7 +12,9 @@ This file records every change that affects users of the package, including chan
 
 ### Changed
 
-- No changes yet
+- The header of `src/lib/options/index.js` and its API page no longer
+  describe the module as intended for external use; the modules in
+  `src/lib/` are not part of the public interface (#123)
 
 ### Deprecated
 
