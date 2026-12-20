@@ -13,6 +13,7 @@
     * [.getOptions()](#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
     * [.getNpmCli([env], [execPath], [platform], [exists])](#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
     * [.toCommand(npmcli, cmd, [args])](#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
+    * [.getTaskOptions(task)](#module_grunt-call-npm/options/callnpm.getTaskOptions) ⇒ <code>Object</code>
     * [.toArgs(grunt, task, [options])](#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 
 
@@ -88,11 +89,33 @@
 | [args] | <code>Array</code> | Arguments passed after `cmd` |
 
 
+<br><a name="module_grunt-call-npm/options/callnpm.getTaskOptions"></a>
+
+### grunt-call-npm/options/callnpm.getTaskOptions(task) ⇒ <code>Object</code>
+> Returns task-specific options for the `call_npm` task.
+> 
+>  The returned object is a merge of the default options and the
+>  options provided via `task.options()`.
+> 
+>  A deep clone is used to avoid side effects caused by Grunt's
+>  internal option handling in multi-task environments.
+
+**Returns**: <code>Object</code> - Resolved task options; `exec` only if it is set  
+**Throws**:
+
+- <code>TypeError</code> If option `exec` is set and no non-empty string
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| task | <code>grunt.task</code> | The current Grunt task instance |
+
+
 <br><a name="module_grunt-call-npm/options/callnpm.toArgs"></a>
 
 ### grunt-call-npm/options/callnpm.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
 > Converts task-specific options for the `call_npm` task into
->  a plain options object used for executing Rollup.
+>  a plain options object used for executing npm.
 > 
 >  If an `options` object is provided explicitly, it will be deep-cloned
 >  using `structuredClone()` to prevent unintended mutations.

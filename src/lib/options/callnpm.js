@@ -172,7 +172,7 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  A deep clone is used to avoid side effects caused by Grunt's
  *  internal option handling in multi-task environments.
  *
- *  @function module:grunt-call-npm/options/callnpmp.getTaskOptions
+ *  @function module:grunt-call-npm/options/callnpm.getTaskOptions
  *  @param   {grunt.task} task  The current Grunt task instance
  *  @returns {Object}           Resolved task options; `exec` only if it is set
  *  @throws  {TypeError}        If option `exec` is set and no non-empty string
@@ -198,7 +198,7 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
 
 /**
  *  Converts task-specific options for the `call_npm` task into
- *  a plain options object used for executing Rollup.
+ *  a plain options object used for executing npm.
  *
  *  If an `options` object is provided explicitly, it will be deep-cloned
  *  using `structuredClone()` to prevent unintended mutations.
