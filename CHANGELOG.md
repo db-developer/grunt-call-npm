@@ -28,6 +28,9 @@ This file records every change that affects users of the package, including chan
   (`'npm run' failed with exit code 1`), or the signal that ended it, e.g.
   after `opts.timeout`. It only printed `Error` unless the output of npm was
   captured (#118)
+- Instances of classes in `opts` reach `child_process::spawn` unchanged, as
+  documented. With an `AbortSignal` in `opts.signal`, the task failed with
+  `Value of "this" must be of type EventTarget` (#120)
 
 ### Security
 

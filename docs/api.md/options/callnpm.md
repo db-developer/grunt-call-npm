@@ -13,7 +13,7 @@
     * [.getOptions()](#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
     * [.getNpmCli([env], [execPath], [platform], [exists])](#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
     * [.toCommand(npmcli, cmd, [args])](#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
-    * [.getTaskOptions(task)](#module_grunt-call-npm/options/callnpm.getTaskOptions) ⇒ <code>Object</code>
+    * [.getTaskOptions(task, [grunt])](#module_grunt-call-npm/options/callnpm.getTaskOptions) ⇒ <code>Object</code>
     * [.toArgs(grunt, task, [options])](#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 
 
@@ -91,7 +91,7 @@
 
 <br><a name="module_grunt-call-npm/options/callnpm.getTaskOptions"></a>
 
-### grunt-call-npm/options/callnpm.getTaskOptions(task) ⇒ <code>Object</code>
+### grunt-call-npm/options/callnpm.getTaskOptions(task, [grunt]) ⇒ <code>Object</code>
 > Returns task-specific options for the `call_npm` task.
 > 
 >  The returned object is a merge of the default options and the
@@ -104,6 +104,9 @@
 >    are ignored; any other invalid value throws.
 >  - Exception: properties of `opts` that the plugin does not know are passed
 >    on unchanged; they are options of `child_process::spawn`.
+>  - Grunt copies instances of classes into plain objects. With `grunt`, those in
+>    `opts` and `opts.stdio` (e.g. an `AbortSignal`) are taken from the
+>    configuration instead (#120).
 >  - The values of `opts.env` and the content of `opts.stdio` are not
 >    checked; Node.js validates them.
 >  - The options of the task are not changed; arrays and `opts.env` are copied.
@@ -118,6 +121,7 @@
 | Param | Type | Description |
 | --- | --- | --- |
 | task | <code>grunt.task</code> | The current Grunt task instance |
+| [grunt] | <code>grunt</code> | The Grunt runtime, to read the raw configuration |
 
 
 <br><a name="module_grunt-call-npm/options/callnpm.toArgs"></a>
