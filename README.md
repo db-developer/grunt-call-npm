@@ -33,8 +33,8 @@ inside Grunt-based build pipelines.
 - Developers
   - [Testing grunt-call-npm](docs/grunt.md#testing)
   - [Code coverage of tests for grunt-call-npm](docs/grunt.md#code-coverage)
-  - [Build grunt-call-npm from scratch](docs/grunt.md#building)
-  - [NPM integration of grunt-call-npm](docs/grunt.md#npm_integration)
+  - [Build grunt-call-npm from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
+  - [NPM integration of grunt-call-npm](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-call-npm](docs/api.index.md)
