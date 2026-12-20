@@ -26,6 +26,13 @@ All notable changes to this project will be documented in this file.
 - New option `exec`: the path to the `npm-cli.js` of the npm to run, if it
   is not the npm of the Node.js installation (#87)
 
+### Changed
+
+- The package no longer contains `AGENTS.md` and `docs/`: they address
+  contributors and coding agents that work on the repository, and the API
+  pages document internal modules that the package ships only as a bundle.
+  The links from `README.md` lead to the repository (#73)
+
 ### Fixed
 
 - The README example sets the working directory with `opts.cwd`. It used
