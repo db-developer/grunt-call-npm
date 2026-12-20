@@ -6,7 +6,7 @@
 const expect    = require( "expect.js"   );
 const constants = require( "./00.00.constants" );
 
-describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/task/callnpm.js'", function () {
+describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#58)
@@ -120,7 +120,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/task/callnpm.js'", 
               });
         }).catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.quiet === true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.quiet === false)", function ( done ) {
         const promise = callnpm.toArgs( env.grunt, env.task );
         promise.then(( obj ) => {
           obj.dryrun      = true;
@@ -133,7 +133,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/task/callnpm.js'", 
                        });
         }).catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (delete obj.opts.quiet)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, missing obj.opts.quiet)", function ( done ) {
         const promise = callnpm.toArgs( env.grunt, env.task );
         promise.then(( obj ) => {
           obj.dryrun      = true;
@@ -218,7 +218,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/task/callnpm.js'", 
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
+    it( "should be callable without parameter 'task' {task} but get rejected", function ( done ) {
         const errmsg = "callnpm.js - Function 'toArgs': missing parameter 'task'.";
         tasks.runTask( env.grunt )
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -230,7 +230,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/task/callnpm.js'", 
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} but get rejected", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} and resolve", function ( done ) {
         tasks.runTask( env.grunt, env.task )
              .then(( value ) => {
                      // console.log( value );

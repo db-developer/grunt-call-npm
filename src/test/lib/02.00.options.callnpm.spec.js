@@ -237,8 +237,8 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
           expect( value.opts.env   ).to.be.an(  "object"  );
       });
       it( "should provide property 'opts.quiet'", function () {
-          // this value must match the default property 
-          // 'false' (see: lib/options/callnpm.js)
+          // this value must match
+          // .config/grunt/call_npm.js => options.opts.quiet
           expect( value.opts.quiet ).not.to.be( undefined );
           expect( value.opts.quiet ).not.to.be( null      );
           expect( value.opts.quiet ).to.be( true );
@@ -249,7 +249,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
       });
       it( "should provide property 'opts.stdio'", function () {
           // this value must match the default property 
-          // 'false' (see: lib/options/callnpm.js)
+          // 'inherit' (see: lib/options/callnpm.js)
           expect( value.opts.stdio ).not.to.be( undefined );
           expect( value.opts.stdio ).not.to.be( null      );
           expect( value.opts.stdio ).to.be( "inherit" );
@@ -311,7 +311,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.cwd === process.cwd())", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -322,7 +322,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun undefined (filtered))", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (dryrun === undefined)", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -333,7 +333,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.quiet === false)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.quiet === true)", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -344,7 +344,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.shell === undefined)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.shell === undefined)", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -365,7 +365,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.stdio === 'inherit')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.stdio === 'inherit')", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -376,7 +376,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.opts.blubb === 'blubb')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve (opts.blubb === 'blubb')", function ( done ) {
         callnpm.toArgs( env.grunt, env.task )
                .then(( value ) => {
                        // console.log( value );
@@ -387,7 +387,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
                 })
                .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (dryrun === true)", function ( done ) {
         callnpm.toArgs( env.grunt, env.task, { cmd: "help", args: [], dryrun: true } )
                .then(( value ) => {
                        // console.log( value );
