@@ -74,14 +74,14 @@ describe( "00.01.initial.spec.js", function () {
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
   });
-  describe( "Testing the peer dependencies (#69).", function () {
+  describe( "Testing the peer dependencies (#69, #100).", function () {
     const grunt    = require( "grunt" );
     const pkg      = require( "../../../package.json" );
     const jsonfile = require( "../../../.config/grunt/jsonfile.js" );
     const merge    = jsonfile( grunt, { BUILDDIR: "build" }).build.merge;
 
     it( "package.json declares grunt as peer dependency, open upwards", function () {
-        assert.deepStrictEqual( pkg.peerDependencies, { "grunt": ">=1.0.0" });
+        assert.deepStrictEqual( pkg.peerDependencies, { "grunt": ">=1.3.0" });
     });
     it( "grunt is a devDependency, not a dependency", function () {
         assert.strictEqual(( pkg.dependencies || { }).grunt, undefined );
