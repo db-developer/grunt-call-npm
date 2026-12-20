@@ -27,6 +27,7 @@ inside Grunt-based build pipelines.
   - [Getting started guide](#getting-started)
   - [When to use this plugin](#when-to-use-this-plugin)
   - [Usage and examples](#usage)
+  - [Option values](#option-values)
   - [Versioning](#versioning)
 
 - Developers
@@ -135,6 +136,39 @@ The task fails if `opts.cwd` does not exist or is not a directory, e.g. with
 For `npm <command>` and supported command-line arguments, see the
 [npm documentation](https://docs.npmjs.com/).
 
+### Option values
+
+The task checks every option before it starts npm. An option that is not set, `undefined` or `null`
+gets its default (`null` resets a value set on the task level for one target). Any other invalid value
+makes the task fail with `Invalid option '<option>': expected <valid values>, got <value>`.
+Strings are not converted: `"false"` is not `false`.
+
+| Option | Valid values | Default | Result |
+| --- | --- | --- | --- |
+| `cmd` | a non-empty string | `"help"` | the npm command |
+| `args` | an array of strings | `[ ]` | appended to the command unchanged, also an empty string |
+| `dryrun` | `true`, `false` | `false` | `true`: only print the command line |
+| `exec` | a non-empty string | the task searches for npm | path to the `npm-cli.js` to run, see [How npm is started](#how-npm-is-started) |
+| `opts` | an object | `{ }` | its properties below |
+| `opts.cwd` | a non-empty string | `process.cwd()` | working directory of npm |
+| `opts.env` | an object | `process.env` | replaces the environment of npm |
+| `opts.quiet` | `true`, `false` | `false` | `true`: no output of npm, whatever `opts.stdio` says |
+| `opts.stdio` | a non-empty string, an array | `"inherit"` | the [`stdio` option](https://nodejs.org/docs/latest-v24.x/api/child_process.html#optionsstdio) of Node.js |
+| any of the above | any other value | – | the task fails |
+
+Options the plugin does not know are ignored. The properties of `opts` are an exception: those not
+listed above, e.g. `timeout`, are passed on to `child_process::spawn` unchanged. Node.js checks them, as
+well as the values in `opts.env` and the content of `opts.stdio`.
+
+Every entry of `args` is a string, also a number: write `[ "--depth", "5" ]`, not `[ "--depth", 5 ]`.
+
+A value from outside, e.g. from the environment, is always a string. The task rejects a string instead
+of guessing its meaning, and `Boolean( "false" )` is `true`. Convert the value to a boolean yourself:
+
+```javascript
+options: { dryrun: process.env.DRYRUN === "true" }   // only "true" turns the dry run on
+```
+
 ### How npm is started
 
 The task spawns the Node.js binary with npm's script `npm-cli.js` and no shell. It looks for the
@@ -158,13 +192,7 @@ const npmdir = path.dirname( require.resolve( "npm/package.json" ));
 options: { exec: path.join( npmdir, "bin", "npm-cli.js" )}
 ```
 
-| Value of `exec` | Result |
-| --- | --- |
-| not set, `undefined`, `null` | the task searches for npm (steps 2 and 3) |
-| a non-empty string | the path to the `npm-cli.js` to run, passed on unchanged; a relative path refers to `opts.cwd` |
-| any other value | the task fails |
-
-`exec` names a script that the Node.js binary can run, not `npm.cmd` or the shell script `npm`.
+The path is passed on unchanged; a relative path refers to `opts.cwd`. `exec` names a script that the Node.js binary can run, not `npm.cmd` or the shell script `npm`.
 
 Do not set `opts.shell`. It is passed on to `child_process::spawn` unchanged: with a shell, Node.js
 only concatenates the arguments (deprecation warning DEP0190), and a Node.js path that contains spaces,

@@ -1,0 +1,210 @@
+/**
+ *  src/test/lib/02.01.options.validate.spec.js: grunt-call-npm
+ *
+ *  Tests for the validation of the task options in lib/options/callnpm.js
+ *  (#97), as the knowledge-base note 'strict grunt plugin conventions', section
+ *  "Option values", defines it.
+ *
+ *//*
+ *  © 2026, db-developer.
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+"use strict";
+
+const util      = require( "util" );
+const expect    = require( "expect.js" );
+const constants = require( "./00.00.constants" );
+
+describe( "02.01.options.validate.spec.js", function () {
+  let env;
+
+  // mocha waits for the hook, so no test runs before the test environment is resolved (#58)
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
+
+  const callnpm = require( "../../lib/options/callnpm" );
+
+  /**
+   *  Returns the options that 'getTaskOptions' makes of the task options 'taskopts'.
+   *
+   *  @param  {Object} taskopts the options of a task stub
+   *  @return {Object} the result of 'getTaskOptions'
+   */
+  function optionsOf( taskopts ) {
+    return callnpm.getTaskOptions({ options: () => taskopts });
+  }
+
+  /**
+   *  Nests 'value' under the dotted 'path', e.g. "a.b" -> { a: { b: value }}.
+   *
+   *  @param  {string} path  dotted path of an option
+   *  @param  {any}    value the value of the option
+   *  @return {Object} the task options
+   */
+  function nest( path, value ) {
+    return path.split( "." ).reduceRight(( acc, key ) => ({ [ key ]: acc }), value );
+  }
+
+  /**
+   *  Reads the value at the dotted 'path' of 'obj'.
+   *
+   *  @param  {Object} obj  the options
+   *  @param  {string} path dotted path of an option
+   *  @return {any}    the value
+   */
+  function get( obj, path ) {
+    return path.split( "." ).reduce(( o, key ) => o[ key ], obj );
+  }
+
+  /**
+   *  The standard message of an invalid option.
+   *
+   *  @param  {string} path     dotted path of the option
+   *  @param  {string} expected the valid values
+   *  @param  {any}    value    the invalid value
+   *  @return {string} the message
+   */
+  function message( path, expected, value ) {
+    return `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
+  }
+
+  const fn    = function someFunction() { };
+  const KINDS = {
+    boolean: { expected: "true or false",
+               valid:    [ true, false ],
+               invalid:  [ "true", "false", "", 1, 0, { }, [ ], fn ]},
+    string:  { expected: "a non-empty string",
+               valid:    [ "some/where" ],
+               invalid:  [ "", 1, true, false, { }, [ "x" ], fn ]},
+    strings: { expected: "an array of strings",
+               valid:    [[ ], [ "a", "b" ], [ "set", "key", "" ]],
+               invalid:  [ "a", "", 1, true, false, { }, [ 1 ], [ "a", null ], [ "a", undefined ], fn ]},
+    env:     { expected: "an object",
+               valid:    [{ }, { A: "1" }, { A: 5 }],
+               invalid:  [ "a", "", 1, true, false, [ ], new Date( 0 ), fn ]},
+    stdio:   { expected: "a non-empty string or an array",
+               valid:    [ "inherit", "ignore", "pipe", [ ], [ "ignore", "pipe", 2 ]],
+               invalid:  [ "", 1, true, false, { }, fn ]}
+  };
+  const OPTIONS = [
+    [ "cmd",        "string",  "help"               ],
+    [ "args",       "strings", [ ]                  ],
+    [ "dryrun",     "boolean", false                ],
+    [ "exec",       "string",  undefined            ],
+    [ "opts.cwd",   "string",  process.cwd()        ],
+    [ "opts.env",   "env",     { ...process.env }   ],
+    [ "opts.quiet", "boolean", false                ],
+    [ "opts.stdio", "stdio",   "inherit"            ]
+  ];
+
+  OPTIONS.forEach(([ path, kind, fallback ]) => {
+    const { expected, valid, invalid } = KINDS[ kind ];
+
+    describe( `Option '${ path }'`, function () {
+      it( "not set: the default applies", function () {
+          expect( get( optionsOf({ }), path )).to.eql( fallback );
+      });
+      [ undefined, null ].forEach(( value ) => {
+        it( `${ value }: the default applies`, function () {
+            expect( get( optionsOf( nest( path, value )), path )).to.eql( fallback );
+        });
+      });
+      valid.forEach(( value ) => {
+        it( `valid value ${ util.inspect( value )} is taken over`, function () {
+            expect( get( optionsOf( nest( path, value )), path )).to.eql( value );
+        });
+      });
+      invalid.forEach(( value ) => {
+        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
+            expect(() => { optionsOf( nest( path, value )); }).to.throwException(( error ) => {
+              expect( error ).to.be.a( TypeError );
+              expect( error.message ).to.be( message( path, expected, value ));
+            });
+        });
+      });
+    });
+  });
+
+  describe( "Option 'opts.env' and the environment of the process", function () {
+    it( "accepts 'process.env' itself, which is no plain object", function () {
+        expect( optionsOf({ opts: { env: process.env }}).opts.env ).to.eql({ ...process.env });
+    });
+    it( "accepts an object without prototype", function () {
+        const value = Object.assign( Object.create( null ), { A: "1" });
+        expect( optionsOf({ opts: { env: value }}).opts.env ).to.eql({ A: "1" });
+    });
+  });
+
+  describe( "Option object 'opts'", function () {
+    [ undefined, null, { }, Object.create( null )].forEach(( value ) => {
+      it( `${ util.inspect( value )}: the defaults apply`, function () {
+          expect( optionsOf({ opts: value }).opts ).to.eql( callnpm.getOptions());
+      });
+    });
+    [ "x", "", 1, true, false, [ ], new Date( 0 ), fn ].forEach(( value ) => {
+      it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
+          expect(() => { optionsOf({ opts: value }); }).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( message( "opts", "an object", value ));
+          });
+      });
+    });
+    it( "passes on properties the plugin does not know, also functions and objects, unchanged", function () {
+        const signal = new AbortController().signal;
+        const value  = optionsOf({ opts: { timeout: 5000, signal, unknown: fn }}).opts;
+        expect( value.timeout ).to.be( 5000   );
+        expect( value.signal  ).to.be( signal );
+        expect( value.unknown ).to.be( fn     );
+    });
+    it( "takes over a stream in 'stdio'", function () {
+        const value = optionsOf({ opts: { stdio: [ "ignore", process.stdout, "inherit" ]}}).opts;
+        expect( value.stdio[ 1 ] === process.stdout ).to.be( true );
+    });
+  });
+
+  describe( "Unknown keys and the input", function () {
+    it( "an unknown top-level key holding a function is ignored", function () {
+        expect( optionsOf({ unknown: fn })).not.to.have.property( "unknown" );
+    });
+    it( "neither the input nor the defaults are changed", function () {
+        const input    = () => ({ cmd: "config", args: [ "get" ], dryrun: true, exec: "/npm-cli.js",
+                                  opts: { cwd: ".", env: { A: "1" }, quiet: true, stdio: [ "ignore" ], timeout: 5 }});
+        const taskopts = input();
+        const value    = optionsOf( taskopts );
+        value.args.push( "prefix" );
+        value.opts.env.B   = "2";
+        value.opts.stdio.push( "pipe" );
+        value.opts.timeout = 6;
+        delete value.opts.quiet;
+        expect( taskopts ).to.eql( input());
+    });
+    it( "a change of the resolved 'opts.env' does not reach the environment of the process", function () {
+        const value = optionsOf({ });
+        value.opts.env.GRUNT_CALL_NPM_TEST = "1";
+        expect( process.env.GRUNT_CALL_NPM_TEST ).to.be( undefined );
+    });
+  });
+
+  describe( "Function 'toArgs' with invalid task options", function () {
+    [[ "dryrun",   "true", "boolean" ],
+     [ "cmd",      "",     "string"  ],
+     [ "args",     "abc",  "strings" ],
+     [ "opts.cwd", 5,      "string"  ]].forEach(([ path, value, kind ]) => {
+      it( `rejects '${ path }' = ${ util.inspect( value )} instead of starting npm`, function ( done ) {
+          callnpm.toArgs( env.grunt, { options: () => nest( path, value )})
+                 .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                       ( error  ) => {
+                         // console.log( error );
+                         expect( error ).to.be.a( TypeError );
+                         expect( error.message ).to.be( message( path, KINDS[ kind ].expected, value ));
+                         done();
+                  })
+                 .catch(( error ) => { done( error ); });
+      });
+    });
+  });
+});
