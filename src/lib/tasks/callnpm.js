@@ -4,7 +4,7 @@
  *  Implements the core logic of the `call_npm` Grunt multitask.
  *
  *  This module provides functionality to execute npm commands as part of a Grunt
- *  task, for reading config files, preparing task options and registering the task.
+ *  task, for preparing task options and registering the task.
  *
  *  @module grunt-call-npm/tasks/callnpm
  *
@@ -70,7 +70,7 @@ module.exports.spawnAsync = function spawnAsync( grunt, config ) {
 
 /**
  *  Executes an npm command using the provided task options.
- *  'node --[node opts] call-npm --[opts]'
+ *  `node <npm-cli.js> <cmd> <args>`
  *
  *  @async
  *  @param   {grunt}       grunt The Grunt runtime
@@ -123,15 +123,15 @@ module.exports.execute = async function execute( grunt, task, obj ) {
  *    1. Converts task-specific options into an options object via `toArgs`.
  *    2. Executes npm with the resolved options using `execute`.
  *
- *  It returns a Promise that resolves once the task has completed, either
- *  successfully or with a Rollup instance.
+ *  It returns a Promise that resolves once the task has completed, with
+ *  the options object, which holds the result of npm in `result` (not for a dry run).
  *
  *  @async
  *  @function module:grunt-call-npm/tasks/callnpm.runTask
  *  @param {grunt} grunt - The Grunt runtime instance.
  *  @param {grunt.task} task - The current Grunt task instance.
  *  @returns {Promise<Object>} Resolved object containing task options and spawn result (if executed)
- *  @throws {Error} If option resolution or Rollup execution fails.
+ *  @throws {Error} If option resolution or npm execution fails.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
   const obj = await options.toArgs(grunt, task);

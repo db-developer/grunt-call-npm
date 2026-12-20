@@ -14,7 +14,7 @@
 
 ### grunt-call-npm/options.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
 > Converts task-specific options for the `call_npm` task into
->  a plain options object used for executing NPM.
+>  a plain options object used for executing npm.
 > 
 >  This is a re-export of function [toArgs](callnpm.md#module_grunt-call-npm/options/callnpm.toArgs)
 >  published by module [options/callnpm](callnpm.md#module_grunt-call-npm/options/callnpm)

@@ -7,7 +7,7 @@
 >  Implements the core logic of the `call_npm` Grunt multitask.
 > 
 >  This module provides functionality to execute npm commands as part of a Grunt
->  task, for reading config files, preparing task options and registering the task.
+>  task, for preparing task options and registering the task.
 
 
 * [grunt-call-npm/tasks/callnpm](#module_grunt-call-npm/tasks/callnpm)
@@ -42,7 +42,7 @@
 
 ### grunt-call-npm/tasks/callnpm.execute(grunt, task, obj) ⇒ <code>Promise.&lt;Object&gt;</code>
 > Executes an npm command using the provided task options.
->  'node --[node opts] call-npm --[opts]'
+>  `node <npm-cli.js> <cmd> <args>`
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved object with execution details  
 **Throws**:
@@ -66,13 +66,13 @@
 >    1. Converts task-specific options into an options object via `toArgs`.
 >    2. Executes npm with the resolved options using `execute`.
 > 
->  It returns a Promise that resolves once the task has completed, either
->  successfully or with a Rollup instance.
+>  It returns a Promise that resolves once the task has completed, with
+>  the options object, which holds the result of npm in `result` (not for a dry run).
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved object containing task options and spawn result (if executed)  
 **Throws**:
 
-- <code>Error</code> If option resolution or Rollup execution fails.
+- <code>Error</code> If option resolution or npm execution fails.
 
 
 | Param | Type | Description |
