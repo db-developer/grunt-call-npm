@@ -23,4 +23,55 @@ describe( "00.01.initial.spec.js", function () {
         }, undefined, "Missing assertion framework 'expect.js'" );
     });
   });
+  describe( "Testing the content of build/ (#73).", function () {
+    const path     = require( "path" );
+    const grunt    = require( "grunt" );
+    const pkg      = require( "../../../package.json" );
+    const copy     = require( "../../../.config/grunt/copy.js" );
+    const config   = copy( grunt, { BUILDDIR: "build", DOCSDIR: "docs", TASKSDIR: "src/tasks" });
+    const excluded = [ "AGENTS.md", "CODE_OF_CONDUCT.md" ];
+    const internal = ( entry ) => entry === "AGENTS.md" || entry === "docs" || entry.startsWith( "docs/" );
+    const always   = [ "package.json", "README.md", "LICENSE" ];
+
+    /**
+     *  Returns the paths, relative to build/, that copy:build writes.
+     *
+     *  @returns {Array<string>} the destination paths
+     */
+    function copiedPaths( ) {
+      const paths = [ ];
+      for ( const entry of config.build.files ) {
+            const cwd   = entry.expand ? ( entry.cwd || "." ) : ".";
+            const files = grunt.file.expand({ cwd, filter: entry.filter || "isFile" }, entry.src );
+            for ( const file of files ) {
+                  const name = entry.expand && entry.flatten ? path.basename( file ) : file;
+                  paths.push( path.posix.relative( "build", path.posix.join( entry.dest, name )));
+            }
+      }
+      return paths;
+    }
+
+    it( "copy:build copies something", function () {
+        assert.ok( copiedPaths( ).length > 0, "copy:build copies nothing" );
+    });
+    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", function () {
+        const copied = copiedPaths( ).filter(( file ) => excluded.includes( file ));
+        assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
+    });
+    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/)", function () {
+        const listed = pkg.files.filter( internal );
+        assert.deepStrictEqual( listed, [ ], `Listed in 'files' of package.json: ${ listed.join( ", " )}` );
+    });
+    it( "copy:build copies only what 'files' in package.json lists", function () {
+        const unlisted = copiedPaths( ).filter(( file ) => {
+              const top = file.split( "/" )[ 0 ];
+              return !always.includes( top ) && !pkg.files.includes( top ) && !pkg.files.includes( file );
+        });
+        assert.deepStrictEqual( unlisted, [ ], `Copied into build/ but not listed in 'files': ${ unlisted.join( ", " )}` );
+    });
+    it( "copy:build copies no contributor material (AGENTS.md, docs/)", function () {
+        const copied = copiedPaths( ).filter( internal );
+        assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
+    });
+  });
 });
