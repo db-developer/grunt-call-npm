@@ -44,7 +44,10 @@ avoids the deprecation warning DEP0190 (issue #6). Do not reintroduce a
   Grunt task object. Do not change it.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs`,
-  `path` and `util` stay external). `src/tasks/*.js` is copied into `build/tasks/`;
+  `path` and `util` stay external). The task `call_rollup` of
+  `grunt-call-rollup` runs it with `.config/rollup/rollup.config.cjs`; the
+  input and output file come from `.config/grunt/call_rollup.js`.
+  `src/tasks/*.js` is copied into `build/tasks/`;
   `AI.md`, `CHANGELOG.md`, `LICENSE` and `README.md` are copied into
   `build/`, which also gets a `package.json` without `devDependencies` and
   `scripts`; it keeps `peerDependencies`. `build/` is the package root. The copy
