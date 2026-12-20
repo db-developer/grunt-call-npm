@@ -52,7 +52,7 @@ avoids the deprecation warning DEP0190 (issue #6). Do not reintroduce a
   `docs/` do not belong in the package (a test checks both). `grunt dist`
   packs it into `dist/*.tgz`. No build results belong in the project root.
 - There are no runtime dependencies: npm comes with the Node.js
-  installation of the consuming project. `grunt` (`>=1.0.0`) is a peer
+  installation of the consuming project. `grunt` (`>=1.3.0`) is a peer
   dependency, open upwards, and also a devDependency (rule: note `strict
   grunt plugin conventions`, section "Tools and peer dependencies", in the
   knowledge-base vault).

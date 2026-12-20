@@ -40,9 +40,12 @@ All notable changes to this project will be documented in this file.
 - `package.json` names the maintainer as `author` and the author of the
   original project `grunt-npm-command` in `contributors`; `homepage` is
   `https://www.slashlib.org/grunt-call-npm` (#76)
-- `grunt` is declared as a peer dependency, open upwards (`>=1.0.0`). Your
-  project chooses its version; npm installs it if it is missing. Newer
-  versions, also new major versions, are allowed but not tested (#69)
+- **Breaking:** requires Grunt 1.3.0 or later. `grunt` is declared as a peer
+  dependency, open upwards (`>=1.3.0`): your project chooses its version; npm
+  installs it if it is missing. Newer versions, also new major versions, are
+  allowed but not tested. On Node.js 24, Grunt versions before 1.3.0 report
+  `nodeUtil.isError is not a function` instead of the reason, e.g. for a
+  target that does not exist (#69, #100)
 
 ### Removed
 

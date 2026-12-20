@@ -44,11 +44,15 @@ inside Grunt-based build pipelines.
 ## Requirements
 
 - Node.js \>= 24 (npm comes with the Node.js installation)
-- Grunt \>= 1.0.0
+- Grunt \>= 1.3.0
 
 Grunt is a peer dependency: your project chooses its version, and npm installs it if it is missing.
 The lower bound above is the oldest version this plugin was tested with. Newer versions, also new
 major versions, are allowed but not tested; you use them at your own risk.
+
+If Grunt reports `nodeUtil.isError is not a function`, e.g. for a target that does not exist, your
+lockfile contains an old version of Grunt's package `grunt-legacy-util`. Run
+`npm update grunt-legacy-util` to get at least version 2.0.2, which supports the current Node.js.
 
 npm is not a dependency of this plugin, so its version follows your Node.js installation. If a newer
 npm offers an argument that this plugin does not know, pass it with the option [`args`](#usage): its
