@@ -128,6 +128,50 @@ function _take( source, prefix, defaults, schema ) {
 }
 
 /**
+ *  Returns `opts` of the task as it is in the configuration, before Grunt
+ *  replaces templates and copies objects (#120). Like `task.options()`, `opts`
+ *  of the target replaces the one of the task level.
+ *
+ *  Returns `undefined` without `grunt`, for a task without a name, and if the
+ *  target or its options are a template: their content is only known to Grunt.
+ *  @ignore
+ */
+function _rawOpts( grunt, task ) {
+  if ( _isUnset( grunt ) || _isUnset( task.name )) { return undefined; }
+  const target  = grunt.config.getRaw([ task.name, task.target ]);
+  const options = target?.options;
+  if (( typeof target === "string" ) || ( typeof options === "string" )) { return undefined; }
+  if ( "opts" in Object( options )) { return options.opts; }
+  return grunt.config.getRaw([ task.name, "options" ])?.opts;
+}
+
+/**
+ *  Returns `raw` if it is an instance of a class, which Grunt has copied into
+ *  the plain object `value` (#120); otherwise `value`. The entries of an array
+ *  are handled in the same way.
+ *  @ignore
+ */
+function _restore( value, raw ) {
+  if ( Array.isArray( value ) && Array.isArray( raw )) {
+    return value.map(( item, index ) => _restore( item, raw[ index ]));
+  }
+  const isinstance = ( typeof raw === "object" ) && ( raw !== null ) &&
+                     ( ! Array.isArray( raw )) && ( ! _isPlainObject( raw ));
+  return isinstance ? raw : value;
+}
+
+/**
+ *  Returns a copy of `opts` with the instances of `raw` (see `_restore`).
+ *  `env` stays as it is: Grunt replaces the templates in it, and
+ *  `process.env` would count as an instance.
+ *  @ignore
+ */
+function _restoreInstances( opts, raw ) {
+  return Object.fromEntries( Object.entries( opts ).map(([ key, value ]) =>
+           [ key, ( key === "env" ) ? value : _restore( value, raw?.[ key ])]));
+}
+
+/**
  *  Returns the default arguments for call_npm task.
  *
  *  @function module:grunt-call-npm/options/callnpm.getArguments
@@ -246,19 +290,23 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *    are ignored; any other invalid value throws.
  *  - Exception: properties of `opts` that the plugin does not know are passed
  *    on unchanged; they are options of `child_process::spawn`.
+ *  - Grunt copies instances of classes into plain objects. With `grunt`, those in
+ *    `opts` and `opts.stdio` (e.g. an `AbortSignal`) are taken from the
+ *    configuration instead (#120).
  *  - The values of `opts.env` and the content of `opts.stdio` are not
  *    checked; Node.js validates them.
  *  - The options of the task are not changed; arrays and `opts.env` are copied.
  *
  *  @function module:grunt-call-npm/options/callnpm.getTaskOptions
- *  @param   {grunt.task} task  The current Grunt task instance
+ *  @param   {grunt.task} task    The current Grunt task instance
+ *  @param   {grunt}      [grunt] The Grunt runtime, to read the raw configuration
  *  @returns {Object}           Resolved task options; `exec` only if it is set
  *  @throws  {TypeError}        If an option has an invalid value, with the message
  *                              `Invalid option '<path>': expected <valid values>, got <value>`
  */
-module.exports.getTaskOptions = function getTaskOptions( task ) {
+module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
   const taskopts   = task.options();
-  const spawnopts  = _object( taskopts.opts, "opts" );
+  const spawnopts  = _restoreInstances( _object( taskopts.opts, "opts" ), _rawOpts( grunt, task ));
 
   const options    = _take( taskopts, "", module.exports.getArguments(), {
                        cmd:    "string",
@@ -298,7 +346,7 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
     throw new Error(_STRINGS.ERROR_MSG_MISSING_TASK);
   }
 
-  options = options || module.exports.getTaskOptions(task);
+  options = options || module.exports.getTaskOptions( task, grunt );
   if (( options === null ) || ( options === undefined )) {
     throw new Error(_STRINGS.ERROR_MSG_MISSING_OPTIONS);
   }

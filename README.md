@@ -172,7 +172,9 @@ Strings are not converted: `"false"` is not `false`.
 
 Options the plugin does not know are ignored. The properties of `opts` are an exception: those not
 listed above, e.g. `timeout`, are passed on to `child_process::spawn` unchanged. Node.js checks them, as
-well as the values in `opts.env` and the content of `opts.stdio`.
+well as the values in `opts.env` and the content of `opts.stdio`. Set an instance of a class, e.g. an
+`AbortSignal` in `opts.signal`, directly: if a template such as `"<%= my.signal %>"` refers to it, Grunt
+passes on a copy that Node.js rejects.
 
 Every entry of `args` is a string, also a number: write `[ "--depth", "5" ]`, not `[ "--depth", 5 ]`.
 
