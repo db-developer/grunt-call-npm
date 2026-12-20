@@ -1,0 +1,79 @@
+# Range test workflow.
+# Runs only by hand (workflow_dispatch), before a release. It tests what
+# ci.yml does not cover: the lowest supported Grunt version
+# (peerDependencies), and the packed plugin in an empty project. It never
+# publishes anything.
+
+name: Range test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grunt:
+    name: Grunt 1.3.0
+    runs-on: ubuntu-latest
+    env:
+      GRUNT_VERSION: 1.3.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the lowest supported Grunt version
+        run: |
+          npm install --no-save "grunt@$GRUNT_VERSION"
+          npx grunt --version | grep -F "grunt v$GRUNT_VERSION"
+
+      - name: Run tests including coverage (ESLint, mocha)
+        run: npx grunt coverage
+
+      - name: Build and pack
+        run: |
+          npx grunt build
+          npx grunt dist
+
+      - name: Install the packed plugin in an empty project
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{ "name": "consumer", "version": "1.2.3", "private": true }' > package.json
+          cat > Gruntfile.js <<'EOF'
+          module.exports = function( grunt ) {
+            grunt.initConfig({ call_npm: {
+              valid:   { options: { cmd: "pkg", args: [ "set", "version=2.0.0", "description=two words" ]}},
+              invalid: { options: { cmd: "pkg", dryrun: "true" }}
+            }});
+            grunt.loadNpmTasks( "grunt-call-npm" );
+          };
+          EOF
+          npm install "grunt@$GRUNT_VERSION" "$GITHUB_WORKSPACE"/dist/*.tgz
+
+      # The cases that must fail check the message as well: a task can also
+      # fail for a reason that nobody expected.
+      - name: Run the packed plugin
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          npx grunt --version | grep -F "grunt v$GRUNT_VERSION"
+          npx grunt call_npm:valid
+          node -e 'const p = require( "./package.json" ); assert.deepStrictEqual([ p.name, p.version, p.description ], [ "consumer", "2.0.0", "two words" ])'
+          expect_failure() {
+            if npx grunt "$1" > out.log 2>&1; then
+              cat out.log; echo "$1 must fail."; exit 1
+            fi
+            cat out.log
+            grep -F "$2" out.log
+          }
+          expect_failure call_npm:invalid "Invalid option 'dryrun'"
+          expect_failure call_npm:missing 'Required config property "call_npm.missing" missing'
