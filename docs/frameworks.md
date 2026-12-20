@@ -1,51 +1,85 @@
-[Back to README.md](../README.md)
+# Frameworks
 
-## frameworks ##
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-### [grunt](https://gruntjs.com "Homepage of grunt") ###
+This page lists the frameworks and tools that `grunt-call-npm` uses.
+Grunt is a peer dependency: the project that loads the plugin with
+`grunt.loadNpmTasks()` provides it, and this repository also lists it as a
+devDependency. All other tools are devDependencies. The package has no
+`dependencies`.
 
-A framework for getting tasks done. Tasks can be testing, building, packaging, whatever.
+## Runtime
 
-### [check-outdated](https://www.npmjs.com/package/check-outdated) ###
+### [npm](https://docs.npmjs.com/cli)
 
-Ensures that your dependencies are up-to-date, otherwise the process is terminated with status code 1.  
+The task runs npm commands. npm is no dependency of the package: it comes
+with the Node.js installation of the project that uses the plugin. The task
+starts npm's own script `npm-cli.js` with the Node.js binary, without a
+shell. The option `exec` names the script of a different npm.
 
-This is an improved version of npm outdated, which can be used in build-pipelines, pre-publish scripts (npm) or pre-commit hook (Git) to make sure all the used dependencies are up-to-date.
+## Build and test
 
-### [eslint](https://eslint.org/) ###
+### [Grunt](https://gruntjs.com/)
 
-Find Problems  
-ESLint statically analyzes your code to quickly find problems. ESLint is built into most text editors and you can run ESLint as part of your continuous integration pipeline.  
+The task runner of this repository. It runs linting, tests, coverage,
+build and packaging. The tasks and their order are described in
+[Grunt tasks](grunt.md).
 
-Fix Automatically  
-Many problems ESLint finds can be automatically fixed. ESLint fixes are syntax-aware so you won't experience errors introduced by traditional find-and-replace algorithms.  
+### [ESLint](https://eslint.org/)
 
-Customize  
-Preprocess code, use custom parsers, and write your own rules that work alongside ESLint's built-in rules. You can customize ESLint to work exactly the way you need it for your project.
+Statically analyzes the sources and finds problems before the tests run.
+This project uses the recommended rules only
+(`.config/eslint/eslint.config.js`).
 
-### [mocha](https://mochajs.org/) ###
+### [mocha](https://mochajs.org/)
 
-Testing framework.
+The test framework. The tests in `src/test/lib/` run in a fixed order,
+set by their file names.
 
-### [expect.js](https://github.com/Automattic/expect.js) ###
+### [expect.js](https://github.com/Automattic/expect.js)
 
-Assertion framework for unit testing.
+The assertion library of the unit tests.
 
-### [nyc (was:istanbul)](https://istanbul.js.org/) ###
+### [nyc](https://istanbul.js.org/)
 
-Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutorials/mocha/)
+Measures code coverage while mocha runs. The thresholds are 100 % for
+lines, statements, functions and branches, per file.
 
-### [rollup.js](https://rollupjs.org/) ###
-Part of the plugins build process, used for code bundling.
+### [rollup.js](https://rollupjs.org/)
 
-### [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup) ###
+Bundles the entry module `src/lib/index.js` into `build/lib/index.js`
+(CommonJS, with an inline source map).
+
+### [@rollup/plugin-commonjs](https://github.com/rollup/plugins/tree/master/packages/commonjs)
+
+Lets Rollup bundle the CommonJS sources.
+
+### [@rollup/plugin-terser](https://github.com/rollup/plugins/tree/master/packages/terser)
+
+Minifies the bundle.
+
+### [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
 
 Runs Rollup from Grunt (task `call_rollup`) with the configuration file
 `.config/rollup/rollup.config.cjs`.
 
-### [webpack.js](https://webpack.js.org/) ###
-Alternative code bundler. Feel free to switcg the build process, if you prefer webpack.  
-Be aware, this might need adjustments or fixes. It has not been tested for a while :)
+### [grunt-check-outdated](https://github.com/db-developer/grunt-check-outdated)
 
-### [source-map-support](https://www.npmjs.com/package/source-map-support) ###
-This module provides source map support for stack traces in node via the V8 stack trace API.
+Fails if a dependency is outdated (task `check_outdated`). It is the first
+step of `npx grunt test`, see
+[Tests fail on outdated dependencies](grunt.md#tests-fail-on-outdated-dependencies).
+
+### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
+
+Generates the API documentation in `docs/` from the JSDoc comments of
+`src/lib/` (`npx grunt docs`).
+
+## Feedback
+
+Do you feel this page is missing essential information? Found a typo?
+Please file an issue on
+[GitHub](https://github.com/db-developer/grunt-call-npm/issues).
+
+[\[TOP\]](#frameworks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-16 09:49 -->
