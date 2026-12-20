@@ -43,8 +43,8 @@ avoids the deprecation warning DEP0190 (issue #6). Do not reintroduce a
   `src/test/lib/00.00.constants.js` runs the task with it to get a real
   Grunt task object. Do not change it.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
-  `build/lib/index.js` (CommonJS, minified, inline source map; `fs` and
-  `path` stay external). `src/tasks/*.js` is copied into `build/tasks/`,
+  `build/lib/index.js` (CommonJS, minified, inline source map; `fs`,
+  `path` and `util` stay external). `src/tasks/*.js` is copied into `build/tasks/`,
   together with the root documentation files, `LICENSE`, `docs/` and a
   `build/package.json` without `devDependencies`, `peerDependencies` and
   `scripts`. `build/` is the package root. `grunt dist` packs it into
