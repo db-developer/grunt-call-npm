@@ -176,6 +176,11 @@ well as the values in `opts.env` and the content of `opts.stdio`. Set an instanc
 `AbortSignal` in `opts.signal`, directly: if a template such as `"<%= my.signal %>"` refers to it, Grunt
 passes on a copy that Node.js rejects.
 
+Functions are not supported as option values, neither as an option nor inside one. A Grunt
+configuration is data: a configuration in a `*.json` file cannot hold a function, and no option of
+this task needs one. npm gets `cmd` and `args` as its command line, which is made of strings, and no
+option of `child_process::spawn` in `opts` takes a function.
+
 Every entry of `args` is a string, also a number: write `[ "--depth", "5" ]`, not `[ "--depth", 5 ]`.
 
 A value from outside, e.g. from the environment, is always a string. The task rejects a string instead
