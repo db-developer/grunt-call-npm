@@ -30,6 +30,14 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [3.0.2] - \<date\>
+
+### Changed
+
+- The README states that functions are not supported as option values:
+  a Grunt configuration is data, and npm gets `cmd` and `args` as its
+  command line, which is made of strings (#137)
+
 ## [3.0.1] - 2026-12-20
 
 ### Changed
