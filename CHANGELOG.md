@@ -37,6 +37,9 @@ This file records every change that affects users of the package, including chan
 - The README states that functions are not supported as option values:
   a Grunt configuration is data, and npm gets `cmd` and `args` as its
   command line, which is made of strings (#137)
+- The header of `src/lib/tasks/index.js` and its API page no longer
+  describe the module as intended for external use; the modules in
+  `src/lib/` are not part of the public interface (#129)
 
 ## [3.0.1] - 2026-12-20
 
