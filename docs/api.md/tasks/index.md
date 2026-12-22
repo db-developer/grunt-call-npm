@@ -4,10 +4,7 @@
 ## grunt-call-npm/tasks
 > lib/tasks/index.js: grunt-call-npm
 > 
-> Aggregated tasks API for `grunt-call-npm`.
-> 
-> This module exposes the public task-related functions that are
-> intended for external consumption.
+> Interface of the tasks modules.
 
 
 <br><a name="module_grunt-call-npm/tasks.registerMultiTask"></a>

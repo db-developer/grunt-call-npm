@@ -1,11 +1,8 @@
 /**
  * lib/tasks/index.js: grunt-call-npm
  *
- * Aggregated tasks API for `grunt-call-npm`.
+ * Interface of the tasks modules.
  *
- * This module exposes the public task-related functions that are
- * intended for external consumption.
- * 
  * @module grunt-call-npm/tasks
  *
  *//*
