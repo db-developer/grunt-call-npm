@@ -26,6 +26,7 @@
  *  - #127 feat: switch on dryrun with the environment variable DRYRUN
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
+ *  - #162 docs: DRYRUN changed the behavior of 3.1.0, and the versioning rule does not cover environment variables
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -109,7 +110,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
     const INVALID_OPTION = [ "true", "false", "", 0, 1, { }, [ ], new Boolean( true ) ];
     // values of DRYRUN that count as not set, and invalid values of DRYRUN
     const UNSET_ENV      = [ undefined, "" ];
-    const INVALID_ENV    = [ "1", "0", "yes", "TRUE", "False", " true" ];
+    const INVALID_ENV    = [ "1", "0", "yes", "no", "TRUE", "False", " true" ];
 
     // expects 'fn' to throw a TypeError with message 'errmsg'
     function expectTypeError( fn, errmsg ) {
