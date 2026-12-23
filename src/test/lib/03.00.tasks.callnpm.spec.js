@@ -261,8 +261,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
     it( "should get rejected if npm exits with a code other than 0", function ( done ) {
         const options = { cmd: "no-such-npm-command", args: [ ], dryrun: false,
                           opts: { ...callnpm.getOptions(), stdio: "pipe" }};
-        callnpm.toArgs( env.grunt, env.task, options )
-               .then(( obj ) => tasks.execute( env.grunt, env.task, obj ))
+        tasks.execute( env.grunt, env.task, callnpm.toArgs( env.grunt, env.task, options ))
                .then(( value ) => { done( new Error( "Should be rejected!" )); },
                      ( error ) => {
                        // console.log( error );
@@ -308,18 +307,16 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
     });
     [ undefined, null ].forEach(( value ) => {
       it( `should get rejected if 'grunt' is ${ value }`, function ( done ) {
-          callnpm.toArgs( env.grunt, env.task )
-                 .then(( obj ) => {
-                         obj.dryrun = true;
-                         return tasks.execute( value, env.task, obj )
-                                     .then(( result ) => { done( new Error( "Should be rejected!" )); },
-                                           ( error  ) => {
-                                             // console.log( error );
-                                             expect( error ).to.be.a( TypeError );
-                                             done();
-                                      });
-                  })
-                 .catch(( error ) => { done( error ); });
+          const obj = callnpm.toArgs( env.grunt, env.task );
+          obj.dryrun = true;
+          tasks.execute( value, env.task, obj )
+               .then(( result ) => { done( new Error( "Should be rejected!" )); },
+                     ( error  ) => {
+                       // console.log( error );
+                       expect( error ).to.be.a( TypeError );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
       });
     });
     it( "should be callable with parameter 'obj' {object} but get rejected (0)", function ( done ) {
@@ -365,103 +362,96 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
              .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.cwd)", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
+        const obj     = callnpm.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'obj.opts.cwd'.";
-        promise.then(( obj ) => {
-          delete obj.opts.cwd;
-          return tasks.execute( env.grunt, env.task, obj )
+        delete obj.opts.cwd;
+        tasks.execute( env.grunt, env.task, obj )
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
                    ( error ) => {
                      // console.log( error );
                      expect( error ).to.be.an( Error );
                      expect( error.message ).to.be( errmsg );
                      done();
-              });
-        }).catch(( error ) => { done( error ); });
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.stdio)", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
+        const obj     = callnpm.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'obj.opts.stdio'.";
-        promise.then(( obj ) => {
-          delete obj.opts.stdio;
-          return tasks.execute( env.grunt, env.task, obj )
+        delete obj.opts.stdio;
+        tasks.execute( env.grunt, env.task, obj )
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
                    ( error ) => {
                      // console.log( error );
                      expect( error ).to.be.an( Error );
                      expect( error.message ).to.be( errmsg );
                      done();
-              });
-        }).catch(( error ) => { done( error ); });
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.quiet === false)", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
-        promise.then(( obj ) => {
-          obj.dryrun      = true;
-          obj.opts.quiet  = false;
-          // console.log( "===>", obj );
-          return tasks.execute( env.grunt, env.task, obj )
-                      .then(( value ) => {
-                              // console.log( value );
-                              expect( value.opts.stdio ).to.be( "inherit" );
-                              expect( value.result     ).to.be( undefined );
-                              done();
-                       });
-        }).catch(( error ) => { done( error ); });
+        const obj = callnpm.toArgs( env.grunt, env.task );
+        obj.dryrun      = true;
+        obj.opts.quiet  = false;
+        // console.log( "===>", obj );
+        tasks.execute( env.grunt, env.task, obj )
+             .then(( value ) => {
+                     // console.log( value );
+                     expect( value.opts.stdio ).to.be( "inherit" );
+                     expect( value.result     ).to.be( undefined );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, missing obj.opts.quiet)", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
-        promise.then(( obj ) => {
-          obj.dryrun      = true;
-          delete obj.opts.quiet;
-          // console.log( "===>", obj );
-          return tasks.execute( env.grunt, env.task, obj )
-                      .then(( value ) => {
-                              // console.log( value );
-                              expect( value.opts.stdio ).to.be( "inherit" );
-                              expect( value.result     ).to.be( undefined );
-                              done();
-                       });
-        }).catch(( error ) => { done( error ); });
+        const obj = callnpm.toArgs( env.grunt, env.task );
+        obj.dryrun      = true;
+        delete obj.opts.quiet;
+        // console.log( "===>", obj );
+        tasks.execute( env.grunt, env.task, obj )
+             .then(( value ) => {
+                     // console.log( value );
+                     expect( value.opts.stdio ).to.be( "inherit" );
+                     expect( value.result     ).to.be( undefined );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (dryrun === true, opts.quiet === false, opts.stdio === 'ignore')", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
-        promise.then(( obj ) => {
-          obj.dryrun      = true;
-          obj.opts.quiet  = false;
-          obj.opts.stdio  = "ignore";
-          // console.log( "===>", obj );
-          return tasks.execute( env.grunt, env.task, obj )
-                      .then(( value ) => {
-                              // console.log( value );
-                              expect( value.opts.stdio ).to.be( "ignore" );
-                              expect( value.result     ).to.be( undefined );
-                              done();
-                       });
-        }).catch(( error ) => { done( error ); });
+        const obj = callnpm.toArgs( env.grunt, env.task );
+        obj.dryrun      = true;
+        obj.opts.quiet  = false;
+        obj.opts.stdio  = "ignore";
+        // console.log( "===>", obj );
+        tasks.execute( env.grunt, env.task, obj )
+             .then(( value ) => {
+                     // console.log( value );
+                     expect( value.opts.stdio ).to.be( "ignore" );
+                     expect( value.result     ).to.be( undefined );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (opts.quiet === true changes opts.stdio from 'inherit' to 'ignore')", function ( done ) {
-        const promise = callnpm.toArgs( env.grunt, env.task );
-        promise.then(( obj ) => {
-          obj.opts.quiet  = true;
-          obj.opts.stdio  = "inherit";
-          // console.log( "===>", obj );
-          return tasks.execute( env.grunt, env.task, obj )
-                      .then(( value ) => {
-                              // console.log( value );
-                              expect( value.opts.stdio ).to.be( "ignore" );
-                              expect( value.result     ).to.be.an( "object" );
-                              done();
-                       });
-        }).catch(( error ) => { /* console.error( error ); */ done( error ); });
+        const obj = callnpm.toArgs( env.grunt, env.task );
+        obj.opts.quiet  = true;
+        obj.opts.stdio  = "inherit";
+        // console.log( "===>", obj );
+        tasks.execute( env.grunt, env.task, obj )
+             .then(( value ) => {
+                     // console.log( value );
+                     expect( value.opts.stdio ).to.be( "ignore" );
+                     expect( value.result     ).to.be.an( "object" );
+                     done();
+              })
+             .catch(( error ) => { /* console.error( error ); */ done( error ); });
     }).timeout( 16000 );
     it( "should pass an argument that contains a space to npm unchanged (issue #6)", function ( done ) {
         // 'npm config get "zz qq"' prints 'undefined'; split into two
         // arguments it would print 'zz=undefined' and 'qq=undefined'
         const options = { cmd: "config", args: [ "get", "zz qq" ], dryrun: false,
                           opts: { ...callnpm.getOptions(), stdio: "pipe" }};
-        callnpm.toArgs( env.grunt, env.task, options )
-               .then(( obj ) => tasks.execute( env.grunt, env.task, obj ))
+        tasks.execute( env.grunt, env.task, callnpm.toArgs( env.grunt, env.task, options ))
                .then(( value ) => {
                        expect( value.result.stdout ).to.be( "undefined" );
                        done();
@@ -478,9 +468,8 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
           `const tasks   = require( ${ JSON.stringify( path.resolve( __dirname, "../../lib/tasks/callnpm"   )) });`,
           `const options = { cmd: "help", args: [ ], dryrun: false,`,
           `                  opts: { ...callnpm.getOptions(), stdio: "ignore" }};`,
-          `callnpm.toArgs( grunt, { }, options )`,
-          `       .then(( obj ) => tasks.execute( grunt, { }, obj ))`,
-          `       .catch(( error ) => { console.error( error ); process.exitCode = 1; });`
+          `tasks.execute( grunt, { }, callnpm.toArgs( grunt, { }, options ))`,
+          `     .catch(( error ) => { console.error( error ); process.exitCode = 1; });`
         ].join( "\n" );
         const result  = require( "child_process" ).spawnSync( process.execPath, [ "-e", script ],
                                                              { encoding: "utf8" });

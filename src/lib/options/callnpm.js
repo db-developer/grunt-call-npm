@@ -334,11 +334,11 @@ module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
  *  @param   {grunt}        grunt    The Grunt runtime instance
  *  @param   {grunt.task}   task     The current Grunt task instance
  *  @param   {Object}      [options] Optional task options override
- *  @returns {Promise<Object>}       Resolved options object
+ *  @returns {Object}                Resolved options object
  *  @throws  {Error}                 If required parameters are missing
  *  @throws  {TypeError}             If an option of the task has an invalid value
  */
-module.exports.toArgs = async function toArgs( grunt, task, options ) {
+module.exports.toArgs = function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {
     throw new Error(_STRINGS.ERROR_MSG_MISSING_GRUNT);
   }

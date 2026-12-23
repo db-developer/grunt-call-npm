@@ -186,7 +186,7 @@ module.exports.execute = async function execute( grunt, task, obj ) {
  *  @throws {Error} If option resolution or npm execution fails.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
-  const obj = await options.toArgs(grunt, task);
+  const obj = options.toArgs(grunt, task);
   return module.exports.execute(grunt, task, obj);
 }
 
