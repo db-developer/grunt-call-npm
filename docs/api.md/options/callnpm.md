@@ -128,10 +128,10 @@
 >  options provided via `task.options()`.
 > 
 >  Note:
->  - The options of the task are validated as the knowledge-base note
->    'strict grunt plugin conventions', section "Option values", defines it
->    (#97): not set, `undefined` and `null` apply the default; unknown keys
->    are ignored; any other invalid value throws.
+>  - The options of the task are validated as the README, section
+>    "Option values", describes it (#97): not set, `undefined` and `null`
+>    apply the default; unknown keys are ignored; any other invalid value
+>    throws.
 >  - Exception: properties of `opts` that the plugin does not know are passed
 >    on unchanged; they are options of `child_process::spawn`.
 >  - Grunt copies instances of classes into plain objects. With `grunt`, those in

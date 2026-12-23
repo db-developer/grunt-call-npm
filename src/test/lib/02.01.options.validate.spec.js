@@ -2,8 +2,7 @@
  *  src/test/lib/02.01.options.validate.spec.js: grunt-call-npm
  *
  *  Tests for the validation of the task options in lib/options/callnpm.js
- *  (#97), as the knowledge-base note 'strict grunt plugin conventions', section
- *  "Option values", defines it.
+ *  (#97), as the README, section "Option values", describes it.
  *
  *  Covers:
  *  - unset, valid and invalid values of every option, with the message of
@@ -14,11 +13,12 @@
  *
  *//*
  *  Issues:
- *  - #97 feat!: validate the task options as the strict grunt plugin conventions define
+ *  - #97 feat!: validate the task options
  *  - #132 fix: toArgs is async without asynchronous work
  *  - #126 fix: the error message for invalid option values names the value
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
+ *  - #170 docs: doc comments refer to a document outside the repository
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
