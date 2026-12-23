@@ -30,6 +30,16 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [3.1.1] - \<date\>
+
+### Changed
+
+- The README says how `DRYRUN` changed the behavior of 3.1.0 for an
+  environment that already sets it for another tool: the task runs dry or
+  fails; `DRYRUN= grunt call_npm` runs npm. Section "Versioning" classifies
+  reading an environment variable that all db-developer Grunt plugins share
+  as minor, as 3.1.0 did (#162)
+
 ## [3.1.0] - 2026-12-23
 
 ### Added

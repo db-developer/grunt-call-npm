@@ -14,11 +14,13 @@
  *  - a target that runs npm, with its effect on package.json
  *  - the dry run: by the environment variable DRYRUN and by the option
  *    dryrun, both without an effect
+ *  - the README example 'DRYRUN= grunt call_npm': an empty DRYRUN runs npm
  *  - an invalid option and a missing target, with their messages
  *
  *//*
  *  Issues:
  *  - #128 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
+ *  - #162 docs: DRYRUN changed the behavior of 3.1.0, and the versioning rule does not cover environment variables
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -144,6 +146,16 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
       expect( result.status ).to.be( 0 );
       const pkg = packageOf( cwd );
       expect([ pkg.name, pkg.version, pkg.description ]).to.eql([ "consumer", "2.0.0", "two words" ]);
+    });
+
+    // the README example 'DRYRUN= grunt call_npm': an environment that sets
+    // DRYRUN for another tool empties it for the Grunt run; package.json is
+    // reset first, so that the change shows that npm ran
+    it( "Target 'valid' with DRYRUN=\"\" should run npm and change package.json (#162)", () => {
+      fs.copyFileSync( path.join( TEMPLATEDIR, "package.json" ), path.join( cwd, "package.json" ));
+      const result = runGrunt( cwd, "valid", "" );
+      expect( result.status ).to.be( 0 );
+      expect( packageOf( cwd ).version ).to.be( "2.0.0" );
     });
 
     // the targets that must fail check the message as well: a task can also

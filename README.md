@@ -227,6 +227,14 @@ A target that must always run sets the option, which wins over the variable:
 always: { options: { cmd: "config", args: [ "get", "prefix" ], dryrun: false }}   // runs npm, also with DRYRUN=true
 ```
 
+The task reads `DRYRUN` since version 3.1.0. If your environment already sets `DRYRUN` for another
+tool, the task now runs dry (`"true"`) or fails (any value but `"true"`, `"false"` and `""`). Set the
+option `dryrun` in the targets, or empty the variable for the Grunt run, which counts as not set:
+
+```bash
+DRYRUN= grunt call_npm
+```
+
 ### How npm is started
 
 The task spawns the Node.js binary with npm's script `npm-cli.js` and no shell. It looks for the
@@ -287,10 +295,14 @@ Changes are classified as follows:
 - **Major:** removing or renaming the task or an option; changing a
   documented default; changing how npm is started in a way that breaks
   existing configurations; making the task fail where it succeeded before,
-  or the other way round; raising the minimum Node.js or Grunt version (the
-  lower bound of the peer dependency).
+  or the other way round, except for a shared environment variable (see
+  Minor); raising the minimum Node.js or Grunt version (the lower bound of
+  the peer dependency).
 - **Minor:** new options, additional accepted values for an option; marking
-  an option as deprecated without removing it.
+  an option as deprecated without removing it; reading an environment
+  variable that all db-developer Grunt plugins share, such as `DRYRUN` (see
+  [Dry run](#dry-run)), although an environment that already sets it for
+  another purpose has to change it.
 - **Patch:** bug fixes that restore documented behavior; documentation;
   internal changes in `src/lib/` and changes to build and tests that leave
   the public interface unchanged; updates of `devDependencies`.
