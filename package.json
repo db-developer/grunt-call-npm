@@ -1,6 +1,6 @@
 {
   "name": "grunt-call-npm",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "run npm commands (like install or update) from grunt.",
   "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "contributors": [
