@@ -126,7 +126,7 @@ describe( "02.02.options.instances.spec.js", function () {
           ( ) => { throw new Error( "Should be rejected!" ); },
           ( error ) => {
             expect( error ).to.be.a( TypeError );
-            expect( error.message ).to.contain( "Invalid option 'opts.cwd': expected a non-empty string, got AbortSignal" );
+            expect( error.message ).to.contain( "Invalid value for option 'opts.cwd': expected a non-empty string, got AbortSignal" );
           });
     });
   });

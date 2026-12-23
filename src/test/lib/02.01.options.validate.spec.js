@@ -69,7 +69,7 @@ describe( "02.01.options.validate.spec.js", function () {
    *  @return {string} the message
    */
   function message( path, expected, value ) {
-    return `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
+    return `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
   }
 
   const fn    = function someFunction() { };

@@ -43,6 +43,9 @@ This file records every change that affects users of the package, including chan
 - The internal function `toArgs` is synchronous: it does no asynchronous
   work, returns its result directly and throws errors instead of returning
   a rejected Promise (#132)
+- The error message for an invalid option value starts with
+  `Invalid value for option '<option>'` instead of `Invalid option '<option>'`:
+  the option is valid, its value is not (#126)
 
 ## [3.0.1] - 2026-12-20
 

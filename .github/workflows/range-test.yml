@@ -75,5 +75,5 @@ jobs:
             cat out.log
             grep -F "$2" out.log
           }
-          expect_failure call_npm:invalid "Invalid option 'dryrun'"
+          expect_failure call_npm:invalid "Invalid value for option 'dryrun'"
           expect_failure call_npm:missing 'Required config property "call_npm.missing" missing'

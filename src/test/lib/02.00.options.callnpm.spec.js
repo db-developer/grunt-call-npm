@@ -311,7 +311,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         it( `should throw a TypeError if 'exec' is ${ printed } (issue #87)`, function () {
             expect(() => { callnpm.getTaskOptions( taskstub({ exec })); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
-              expect( error.message ).to.be( `Invalid option 'exec': expected a non-empty string, got ${ printed }` );
+              expect( error.message ).to.be( `Invalid value for option 'exec': expected a non-empty string, got ${ printed }` );
             });
         });
       });
