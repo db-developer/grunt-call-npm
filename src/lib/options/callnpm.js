@@ -13,7 +13,7 @@
  *  - #71 bug: the README example sets cwd where the task ignores it
  *  - #87 feat: option exec to run a different npm
  *  - #72 docs: doc comments contain remains of other projects
- *  - #97 feat!: validate the task options as the strict grunt plugin conventions define
+ *  - #97 feat!: validate the task options
  *  - #118 bug: the task does not name the command and the exit code if npm fails
  *  - #120 bug: an AbortSignal in opts.signal does not reach spawn unchanged
  *  - #132 fix: toArgs is async without asynchronous work
@@ -22,6 +22,7 @@
  *  - #134 test: unify the file headers of the test files
  *  - #153 docs: list the issues in the file headers of the modules
  *  - #159 docs: getOptions declares the property env as string
+ *  - #170 docs: doc comments refer to a document outside the repository
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -347,10 +348,10 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  options provided via `task.options()`.
  *
  *  Note:
- *  - The options of the task are validated as the knowledge-base note
- *    'strict grunt plugin conventions', section "Option values", defines it
- *    (#97): not set, `undefined` and `null` apply the default; unknown keys
- *    are ignored; any other invalid value throws.
+ *  - The options of the task are validated as the README, section
+ *    "Option values", describes it (#97): not set, `undefined` and `null`
+ *    apply the default; unknown keys are ignored; any other invalid value
+ *    throws.
  *  - Exception: properties of `opts` that the plugin does not know are passed
  *    on unchanged; they are options of `child_process::spawn`.
  *  - Grunt copies instances of classes into plain objects. With `grunt`, those in
