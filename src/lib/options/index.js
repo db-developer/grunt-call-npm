@@ -6,6 +6,15 @@
  *  @module grunt-call-npm/options
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #56 docs: link doc comments by name path instead of page paths
+ *  - #72 docs: doc comments contain remains of other projects
+ *  - #123 docs: the header of options/index.js describes the module as intended for external use
+ *  - #132 fix: toArgs is async without asynchronous work
+ *  - #134 test: unify the file headers of the test files
+ *  - #153 docs: list the issues in the file headers of the modules
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
