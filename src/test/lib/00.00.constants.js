@@ -1,5 +1,17 @@
 /**
- *  © 2024, slashlib.org.
+ *  src/test/lib/00.00.constants.js: grunt-call-npm
+ *
+ *  Test environment: runs the task call_npm once with the Gruntfile of
+ *  this repository and provides grunt and the task context (env).
+ *
+ *//*
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

@@ -1,6 +1,6 @@
 /**
  *  src/lib/tasks/callnpm.js: grunt-call-npm
- * 
+ *
  *  Implements the core logic of the `call_npm` Grunt multitask.
  *
  *  This module provides functionality to execute npm commands as part of a Grunt
@@ -9,10 +9,13 @@
  *  @module grunt-call-npm/tasks/callnpm
  *
  *//*
- *  © 2024, db-developer. 
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied 
- *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

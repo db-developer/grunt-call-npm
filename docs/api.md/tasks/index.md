@@ -2,9 +2,9 @@
 <br><a name="module_grunt-call-npm/tasks"></a>
 
 ## grunt-call-npm/tasks
-> lib/tasks/index.js: grunt-call-npm
+> src/lib/tasks/index.js: grunt-call-npm
 > 
-> Interface of the tasks modules.
+>  Interface of the tasks modules.
 
 
 <br><a name="module_grunt-call-npm/tasks.registerMultiTask"></a>

@@ -54,6 +54,9 @@ This file records every change that affects users of the package, including chan
 - The error message for an invalid option value starts with
   `Invalid value for option '<option>'` instead of `Invalid option '<option>'`:
   the option is valid, its value is not (#126)
+- `LICENSE` names the copyright years 2024 - 2026, starting with the first
+  year of the project; the API page of `lib/index.js` no longer describes
+  the module as available for third-party access (#134)
 
 ## [3.0.1] - 2026-12-20
 

@@ -1,12 +1,15 @@
 /**
- * lib/tasks/index.js: grunt-call-npm
+ *  src/lib/tasks/index.js: grunt-call-npm
  *
- * Interface of the tasks modules.
+ *  Interface of the tasks modules.
  *
- * @module grunt-call-npm/tasks
+ *  @module grunt-call-npm/tasks
  *
  *//*
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

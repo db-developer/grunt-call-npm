@@ -1,8 +1,16 @@
 /**
- *  © 2024, slashlib.org.
+ *  src/test/lib/00.01.initial.spec.js: grunt-call-npm
  *
  *  Initial tests - to be run in advance to any other test.
  *
+ *//*
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

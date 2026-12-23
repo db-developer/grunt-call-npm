@@ -1,16 +1,19 @@
 /**
- *   src/lib/options/callnpm.js: grunt-call-npm
- * 
- *   Provides default options and arguments for executing npm commands
- *   from Grunt tasks.
+ *  src/lib/options/callnpm.js: grunt-call-npm
  *
- *   @module grunt-call-npm/options/callnpm
+ *  Provides default options and arguments for executing npm commands
+ *  from Grunt tasks.
+ *
+ *  @module grunt-call-npm/options/callnpm
  *
  *//*
- *    © 2024, db-developer. 
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *    Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied 
- *    warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

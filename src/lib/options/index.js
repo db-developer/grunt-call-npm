@@ -1,12 +1,15 @@
 /**
- * lib/options/index.js: grunt-call-npm
- * 
- * Interface of the options modules.
+ *  src/lib/options/index.js: grunt-call-npm
  *
- * @module grunt-call-npm/options
+ *  Interface of the options modules.
+ *
+ *  @module grunt-call-npm/options
  *
  *//*
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

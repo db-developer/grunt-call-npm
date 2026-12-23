@@ -1,5 +1,16 @@
 /**
- *  © 2024, slashlib.org.
+ *  src/test/lib/03.09.tasks.index.spec.js: grunt-call-npm
+ *
+ *  Tests for lib/tasks/index.js
+ *
+ *//*
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 
