@@ -33,7 +33,7 @@ without a shell: the task spawns the Node.js binary with npm's `npm-cli.js`
   `src/test/lib/00.00.constants.js` runs the task with it to get a real
   Grunt task object. Do not change it.
 - Rollup bundles `src/lib/index.js` into `build/lib/index.js` (CommonJS,
-  minified, inline source map; `fs`, `path` and `util` stay external). The
+  not minified, no source map; `fs`, `path` and `util` stay external). The
   task `call_rollup` of `grunt-call-rollup` runs it with
   `.config/rollup/rollup.config.cjs`; the input and output file come from
   `.config/grunt/call_rollup.js`.

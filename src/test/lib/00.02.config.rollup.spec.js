@@ -12,6 +12,7 @@
  *//*
  *  Issues:
  *  - #60 chore: check replacing grunt-rollup with grunt-call-rollup
+ *  - #130 build: drop minifying and the source map of the bundle
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
  *
@@ -79,18 +80,18 @@ describe( "00.02.config.rollup.spec.js", function () {
         expect( bundle.input ).to.be( "src/lib/index.js" );
         expect( bundle.external ).to.eql([ "fs", "path", "util" ]);
     });
-    it( "should use the plugins commonjs and terser (#60)", function () {
+    it( "should use the plugin commonjs only (#130)", function () {
         // loadConfigFile adds the plugin "stdin" of Rollup's command line itself
         const names = loaded.options[ 0 ].plugins.map(( plugin ) => plugin.name )
                                                  .filter(( name ) => name !== "stdin" );
-        expect( names ).to.eql([ "commonjs", "terser" ]);
+        expect( names ).to.eql([ "commonjs" ]);
     });
-    it( "should write build/lib/index.js as CommonJS with an inline source map (#60)", function () {
+    it( "should write build/lib/index.js as CommonJS without a source map (#130)", function () {
         const output = loaded.options[ 0 ].output;
         expect( output ).to.have.length( 1 );
         expect( output[ 0 ].file      ).to.be( "build/lib/index.js" );
         expect( output[ 0 ].format    ).to.be( "cjs"    );
-        expect( output[ 0 ].sourcemap ).to.be( "inline" );
+        expect( output[ 0 ].sourcemap ).to.be( undefined );
     });
   });
 });
