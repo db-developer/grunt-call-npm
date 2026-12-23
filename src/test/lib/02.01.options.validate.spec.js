@@ -10,6 +10,8 @@
  *  - opts.env and the environment of the process, unknown keys, and that
  *    neither the input nor the defaults change
  *  - toArgs throws for invalid options before npm is started
+ *  - functions: a DataCloneError outside 'opts', a TypeError for 'opts' and
+ *    its known keys
  *
  *//*
  *  Issues:
@@ -19,6 +21,7 @@
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
  *  - #170 docs: doc comments refer to a document outside the repository
+ *  - #178 feat!: copy the task options with structuredClone, except opts
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -93,20 +96,21 @@ describe( "02.01.options.validate.spec.js", function () {
   const KINDS = {
     boolean: { expected: "true or false",
                valid:    [ true, false ],
-               invalid:  [ "true", "false", "", 1, 0, { }, [ ], fn ]},
+               invalid:  [ "true", "false", "", 1, 0, { }, [ ]]},
     string:  { expected: "a non-empty string",
                valid:    [ "some/where" ],
-               invalid:  [ "", 1, true, false, { }, [ "x" ], fn ]},
+               invalid:  [ "", 1, true, false, { }, [ "x" ]]},
     strings: { expected: "an array of strings",
                valid:    [[ ], [ "a", "b" ], [ "set", "key", "" ]],
-               invalid:  [ "a", "", 1, true, false, { }, [ 1 ], [ "a", null ], [ "a", undefined ], fn ]},
+               invalid:  [ "a", "", 1, true, false, { }, [ 1 ], [ "a", null ], [ "a", undefined ]]},
     env:     { expected: "an object",
                valid:    [{ }, { A: "1" }, { A: 5 }],
-               invalid:  [ "a", "", 1, true, false, [ ], new Date( 0 ), fn ]},
+               invalid:  [ "a", "", 1, true, false, [ ], new Date( 0 )]},
     stdio:   { expected: "a non-empty string or an array",
                valid:    [ "inherit", "ignore", "pipe", [ ], [ "ignore", "pipe", 2 ]],
-               invalid:  [ "", 1, true, false, { }, fn ]}
+               invalid:  [ "", 1, true, false, { }]}
   };
+  // functions are rejected by structuredClone, except in 'opts' (#178)
   const OPTIONS = [
     [ "cmd",        "string",  "help"               ],
     [ "args",       "strings", [ ]                  ],
@@ -184,8 +188,8 @@ describe( "02.01.options.validate.spec.js", function () {
   });
 
   describe( "Unknown keys and the input", function () {
-    it( "an unknown top-level key holding a function is ignored (#97)", function () {
-        expect( optionsOf({ unknown: fn })).not.to.have.property( "unknown" );
+    it( "an unknown top-level key is ignored (#97)", function () {
+        expect( optionsOf({ unknown: 1 })).not.to.have.property( "unknown" );
     });
     it( "neither the input nor the defaults are changed (#97)", function () {
         const input    = () => ({ cmd: "config", args: [ "get" ], dryrun: true, exec: "/npm-cli.js",
@@ -203,6 +207,38 @@ describe( "02.01.options.validate.spec.js", function () {
         const value = optionsOf({ });
         value.opts.env.GRUNT_CALL_NPM_TEST = "1";
         expect( process.env.GRUNT_CALL_NPM_TEST ).to.be( undefined );
+    });
+  });
+
+  describe( "Functions in the options (#178)", function () {
+    [[ "cmd",                  { cmd:     fn              }],
+     [ "an entry of args",     { args:    [ fn ]          }],
+     [ "dryrun",               { dryrun:  fn              }],
+     [ "exec",                 { exec:    fn              }],
+     [ "an unknown key",       { unknown: fn              }],
+     [ "a nested unknown key", { unknown: { inner: fn }}]].forEach(([ name, taskopts ]) => {
+      it( `a function as ${ name } throws a DataCloneError (#178)`, function () {
+          expect(() => { optionsOf( taskopts ); }).to.throwException(( error ) => {
+            expect( error.name ).to.be( "DataCloneError" );
+          });
+      });
+    });
+    [[ "opts",       "an object"            ],
+     [ "opts.cwd",   KINDS.string.expected  ],
+     [ "opts.env",   KINDS.env.expected     ],
+     [ "opts.quiet", KINDS.boolean.expected ],
+     [ "opts.stdio", KINDS.stdio.expected   ]].forEach(([ path, expected ]) => {
+      it( `a function as '${ path }' throws a TypeError that names option and value (#178)`, function () {
+          expect(() => { optionsOf( nest( path, fn )); }).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( message( path, expected, fn ));
+          });
+      });
+    });
+    [ null, undefined, new Date( 0 )].forEach(( value ) => {
+      it( `${ util.inspect( value )} under an unknown key is ignored, structuredClone copies it (#178)`, function () {
+          expect( optionsOf({ unknown: value })).not.to.have.property( "unknown" );
+      });
     });
   });
 

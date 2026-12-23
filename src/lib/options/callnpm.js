@@ -23,6 +23,7 @@
  *  - #153 docs: list the issues in the file headers of the modules
  *  - #159 docs: getOptions declares the property env as string
  *  - #170 docs: doc comments refer to a document outside the repository
+ *  - #178 feat!: copy the task options with structuredClone, except opts
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -348,6 +349,11 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  options provided via `task.options()`.
  *
  *  Note:
+ *  - The options of the task, except `opts`, are copied with
+ *    `structuredClone` first (#178): a function anywhere in them, also under
+ *    a key the task does not know, throws a `DataCloneError`. `opts` is not
+ *    copied, because Grunt has turned instances of classes in it into plain
+ *    objects that keep their functions; they are restored instead (#120).
  *  - The options of the task are validated as the README, section
  *    "Option values", describes it (#97): not set, `undefined` and `null`
  *    apply the default; unknown keys are ignored; any other invalid value
@@ -370,9 +376,11 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  @throws  {TypeError}        If an option has an invalid value, with the message
  *                              `Invalid value for option '<path>': expected <valid values>, got <value>`,
  *                              or if `DRYRUN` has an invalid value (see `getDryrun`)
+ *  @throws  {DOMException}     `DataCloneError`, if an option outside `opts` holds a function
  */
 module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
-  const taskopts   = task.options();
+  const { opts, ...rest } = task.options();
+  const taskopts   = { ...structuredClone( rest ), opts };              // #178: opts keeps its instances (#120)
   const spawnopts  = _restoreInstances( _object( taskopts.opts, "opts" ), _rawOpts( grunt, task ));
 
   const options    = _take( taskopts, "", module.exports.getArguments(), {

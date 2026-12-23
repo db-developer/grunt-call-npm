@@ -181,6 +181,12 @@ configuration is data: a configuration in a `*.json` file cannot hold a function
 this task needs one. npm gets `cmd` and `args` as its command line, which is made of strings, and no
 option of `child_process::spawn` in `opts` takes a function.
 
+A function anywhere in the options outside `opts`, also under a key the task does not know, makes the
+task fail before it does any work: the task copies its options with `structuredClone`, which rejects a
+function with a `DataCloneError`. `opts` is not copied, so that its instances reach Node.js: a function
+as `opts` or as one of the properties listed above fails with the message for invalid values, under
+any other property of `opts` Node.js decides.
+
 Every entry of `args` is a string, also a number: write `[ "--depth", "5" ]`, not `[ "--depth", 5 ]`.
 
 A value from outside, e.g. from another environment variable than `DRYRUN`, is always a string. The
