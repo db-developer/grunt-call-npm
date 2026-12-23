@@ -42,6 +42,32 @@ file names. Some of them run npm for real (`npm help`,
 `npm config get`), so npm must be available. Run them with
 `npx grunt test`.
 
+The tests run in a fixed order, from the most basic checks to the
+behavior: preconditions, loading of the modules, their exports, parameter
+checks, then the functions themselves. A failing test thus shows whether
+a precondition is missing or the code under test is wrong. mocha finds
+the test files with the glob `src/test/lib/**/*.spec.js` and runs them in
+the alphabetical order of their names, so the name sets the place of a
+file:
+
+```text
+<NN>.<MM>.<module>[.<function>].spec.js
+```
+
+| Number | Content |
+| --- | --- |
+| `00.<MM>` | Shared test helpers (files without `.spec`, e.g. `00.00.constants.js`) and preconditions (e.g. `00.01.initial.spec.js`) |
+| `01` to `09` | Modules directly in `src/lib/` |
+| `20` to `29`, `30` to `39`, … | The modules of one folder, e.g. `src/lib/options/` and `src/lib/tasks/`; `<N>9.00` tests the `index.js` of the folder |
+| `<NN>.00` | A module: it loads, and its exports exist |
+| `<NN>.01` and up | One function or constant of the module each |
+| `90.00` | The entry point of the package |
+
+Within a file, every parameter of a function is tested with `null` and
+`undefined` first, then the normal cases, edge cases and errors. A new
+test file gets the number of the module it belongs to; a file that does
+not match the glob never runs.
+
 The tests load `src/`, not the packed package. `npx grunt test_package`
 (after `npx grunt build`) tests the package that npm gets: it packs
 `build/` into `dist/` and installs the `.tgz` twice into an empty project
@@ -58,6 +84,21 @@ nothing, a target with an invalid option and a target that does not
 exist. The targets that must fail also check the message. The CI and the
 release workflow run `test_package` after the build; a release publishes
 exactly the tested `.tgz`.
+
+### Deviations
+
+This project numbers its test files in part differently from the scheme
+above; the files are not renamed:
+
+- `01.xx`: `src/lib/utils.js`;
+- `02.xx`: `src/lib/options/`, with `02.09` for its `index.js`, instead
+  of `20` to `29`;
+- `03.xx`: `src/lib/tasks/`, with `03.09` for its `index.js`, instead of
+  `30` to `39`;
+- `09.00`: the entry module `src/lib/index.js`;
+- `10.00`: the entry point of the plugin, `src/tasks/tasks.js`;
+- `90.01`: the packed plugin, in `src/test/package/`; it runs only with
+  `npx grunt test_package`.
 
 ## Code coverage
 
@@ -248,4 +289,4 @@ Please file an issue on
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-23 09:30" } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-23 22:35" } -->
