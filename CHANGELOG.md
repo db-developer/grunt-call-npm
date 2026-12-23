@@ -39,6 +39,9 @@ This file records every change that affects users of the package, including chan
   fails; `DRYRUN= grunt call_npm` runs npm. Section "Versioning" classifies
   reading an environment variable that all db-developer Grunt plugins share
   as minor, as 3.1.0 did (#162)
+- The README, section "Versioning", states that a breaking change is
+  announced as deprecated in a minor release before the major release that
+  makes it, and that its issue carries the label `breaking` (#166)
 
 ## [3.1.0] - 2026-12-23
 
