@@ -5,7 +5,21 @@
  *  (#97), as the knowledge-base note 'strict grunt plugin conventions', section
  *  "Option values", defines it.
  *
+ *  Covers:
+ *  - unset, valid and invalid values of every option, with the message of
+ *    the TypeError
+ *  - opts.env and the environment of the process, unknown keys, and that
+ *    neither the input nor the defaults change
+ *  - toArgs throws for invalid options before npm is started
+ *
  *//*
+ *  Issues:
+ *  - #97 feat!: validate the task options as the strict grunt plugin conventions define
+ *  - #132 fix: toArgs is async without asynchronous work
+ *  - #126 fix: the error message for invalid option values names the value
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -108,21 +122,21 @@ describe( "02.01.options.validate.spec.js", function () {
     const { expected, valid, invalid } = KINDS[ kind ];
 
     describe( `Option '${ path }'`, function () {
-      it( "not set: the default applies", function () {
+      it( "not set: the default applies (#97)", function () {
           expect( get( optionsOf({ }), path )).to.eql( fallback );
       });
       [ undefined, null ].forEach(( value ) => {
-        it( `${ value }: the default applies`, function () {
+        it( `${ value }: the default applies (#97)`, function () {
             expect( get( optionsOf( nest( path, value )), path )).to.eql( fallback );
         });
       });
       valid.forEach(( value ) => {
-        it( `valid value ${ util.inspect( value )} is taken over`, function () {
+        it( `valid value ${ util.inspect( value )} is taken over (#97)`, function () {
             expect( get( optionsOf( nest( path, value )), path )).to.eql( value );
         });
       });
       invalid.forEach(( value ) => {
-        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
+        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value (#97)`, function () {
             expect(() => { optionsOf( nest( path, value )); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
               expect( error.message ).to.be( message( path, expected, value ));
@@ -133,10 +147,10 @@ describe( "02.01.options.validate.spec.js", function () {
   });
 
   describe( "Option 'opts.env' and the environment of the process", function () {
-    it( "accepts 'process.env' itself, which is no plain object", function () {
+    it( "accepts 'process.env' itself, which is no plain object (#97)", function () {
         expect( optionsOf({ opts: { env: process.env }}).opts.env ).to.eql({ ...process.env });
     });
-    it( "accepts an object without prototype", function () {
+    it( "accepts an object without prototype (#97)", function () {
         const value = Object.assign( Object.create( null ), { A: "1" });
         expect( optionsOf({ opts: { env: value }}).opts.env ).to.eql({ A: "1" });
     });
@@ -144,36 +158,36 @@ describe( "02.01.options.validate.spec.js", function () {
 
   describe( "Option object 'opts'", function () {
     [ undefined, null, { }, Object.create( null )].forEach(( value ) => {
-      it( `${ util.inspect( value )}: the defaults apply`, function () {
+      it( `${ util.inspect( value )}: the defaults apply (#97)`, function () {
           expect( optionsOf({ opts: value }).opts ).to.eql( callnpm.getOptions());
       });
     });
     [ "x", "", 1, true, false, [ ], new Date( 0 ), fn ].forEach(( value ) => {
-      it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
+      it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value (#97)`, function () {
           expect(() => { optionsOf({ opts: value }); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
             expect( error.message ).to.be( message( "opts", "an object", value ));
           });
       });
     });
-    it( "passes on properties the plugin does not know, also functions and objects, unchanged", function () {
+    it( "passes on properties the plugin does not know, also functions and objects, unchanged (#97)", function () {
         const signal = new AbortController().signal;
         const value  = optionsOf({ opts: { timeout: 5000, signal, unknown: fn }}).opts;
         expect( value.timeout ).to.be( 5000   );
         expect( value.signal  ).to.be( signal );
         expect( value.unknown ).to.be( fn     );
     });
-    it( "takes over a stream in 'stdio'", function () {
+    it( "takes over a stream in 'stdio' (#97)", function () {
         const value = optionsOf({ opts: { stdio: [ "ignore", process.stdout, "inherit" ]}}).opts;
         expect( value.stdio[ 1 ] === process.stdout ).to.be( true );
     });
   });
 
   describe( "Unknown keys and the input", function () {
-    it( "an unknown top-level key holding a function is ignored", function () {
+    it( "an unknown top-level key holding a function is ignored (#97)", function () {
         expect( optionsOf({ unknown: fn })).not.to.have.property( "unknown" );
     });
-    it( "neither the input nor the defaults are changed", function () {
+    it( "neither the input nor the defaults are changed (#97)", function () {
         const input    = () => ({ cmd: "config", args: [ "get" ], dryrun: true, exec: "/npm-cli.js",
                                   opts: { cwd: ".", env: { A: "1" }, quiet: true, stdio: [ "ignore" ], timeout: 5 }});
         const taskopts = input();
@@ -185,7 +199,7 @@ describe( "02.01.options.validate.spec.js", function () {
         delete value.opts.quiet;
         expect( taskopts ).to.eql( input());
     });
-    it( "a change of the resolved 'opts.env' does not reach the environment of the process", function () {
+    it( "a change of the resolved 'opts.env' does not reach the environment of the process (#97)", function () {
         const value = optionsOf({ });
         value.opts.env.GRUNT_CALL_NPM_TEST = "1";
         expect( process.env.GRUNT_CALL_NPM_TEST ).to.be( undefined );

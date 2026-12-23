@@ -3,7 +3,27 @@
  *
  *  Initial tests - to be run in advance to any other test.
  *
+ *  Covers:
+ *  - prerequisites: the assertion library is available, DRYRUN is not set
+ *    while the tests run
+ *  - the content of build/: what copy:build copies, compared with 'files'
+ *    in package.json
+ *  - the peer dependency grunt and its handling in build/package.json
+ *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #2 Lint the whole code base with separate ESLint config sections
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #58 test: drop the pre-Node-16 error messages, the async IIFEs and the console output in the tests
+ *  - #42 test: align the spec files with the test conventions
+ *  - #73 build: the npm package contains AGENTS.md and docs/
+ *  - #69 chore: declare grunt as a peer dependency
+ *  - #100 chore!: raise the lowest supported Grunt version to 1.3.0
+ *  - #127 feat: switch on dryrun with the environment variable DRYRUN
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -37,7 +57,7 @@ describe( "00.01.initial.spec.js", function () {
   });
 
   describe( "Testing for prerequisites.", function () {
-    it( "Check for availability of assertion library 'expect.js'", function () {
+    it( "Check for availability of assertion library 'expect.js' (initial implementation)", function () {
         assert.doesNotThrow(() => {
            require( "expect.js" );
         }, undefined, "Missing assertion framework 'expect.js'" );
@@ -74,25 +94,25 @@ describe( "00.01.initial.spec.js", function () {
       return paths;
     }
 
-    it( "copy:build copies something", function () {
+    it( "copy:build copies something (#73)", function () {
         assert.ok( copiedPaths( ).length > 0, "copy:build copies nothing" );
     });
-    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", function () {
+    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md (#73)", function () {
         const copied = copiedPaths( ).filter(( file ) => excluded.includes( file ));
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
-    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/)", function () {
+    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/) (#73)", function () {
         const listed = pkg.files.filter( internal );
         assert.deepStrictEqual( listed, [ ], `Listed in 'files' of package.json: ${ listed.join( ", " )}` );
     });
-    it( "copy:build copies only what 'files' in package.json lists", function () {
+    it( "copy:build copies only what 'files' in package.json lists (#73)", function () {
         const unlisted = copiedPaths( ).filter(( file ) => {
               const top = file.split( "/" )[ 0 ];
               return !always.includes( top ) && !pkg.files.includes( top ) && !pkg.files.includes( file );
         });
         assert.deepStrictEqual( unlisted, [ ], `Copied into build/ but not listed in 'files': ${ unlisted.join( ", " )}` );
     });
-    it( "copy:build copies no contributor material (AGENTS.md, docs/)", function () {
+    it( "copy:build copies no contributor material (AGENTS.md, docs/) (#73)", function () {
         const copied = copiedPaths( ).filter( internal );
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
@@ -103,18 +123,18 @@ describe( "00.01.initial.spec.js", function () {
     const jsonfile = require( "../../../.config/grunt/jsonfile.js" );
     const merge    = jsonfile( grunt, { BUILDDIR: "build" }).build.merge;
 
-    it( "package.json declares grunt as peer dependency, open upwards", function () {
+    it( "package.json declares grunt as peer dependency, open upwards (#69)", function () {
         assert.deepStrictEqual( pkg.peerDependencies, { "grunt": ">=1.3.0" });
     });
-    it( "grunt is a devDependency, not a dependency", function () {
+    it( "grunt is a devDependency, not a dependency (#69)", function () {
         assert.strictEqual(( pkg.dependencies || { }).grunt, undefined );
         assert.strictEqual( typeof pkg.devDependencies.grunt, "string" );
     });
-    it( "jsonfile:build keeps peerDependencies in build/package.json", function () {
+    it( "jsonfile:build keeps peerDependencies in build/package.json (#69)", function () {
         assert.ok( !Object.prototype.hasOwnProperty.call( merge, "peerDependencies" ),
                    "jsonfile:build removes peerDependencies" );
     });
-    it( "jsonfile:build still removes scripts and devDependencies", function () {
+    it( "jsonfile:build still removes scripts and devDependencies (#69)", function () {
         assert.ok( Object.prototype.hasOwnProperty.call( merge, "scripts" ));
         assert.strictEqual( merge.scripts, undefined );
         assert.ok( Object.prototype.hasOwnProperty.call( merge, "devDependencies" ));

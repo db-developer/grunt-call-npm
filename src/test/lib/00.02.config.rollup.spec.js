@@ -4,7 +4,17 @@
  *  Tests of the build configuration: the task 'call_rollup' and the Rollup
  *  configuration file it loads (#60).
  *
+ *  Covers:
+ *  - the configuration of the task call_rollup
+ *  - the Rollup configuration file: input, output, plugins, external
+ *    modules, and the error for a missing file
+ *
  *//*
+ *  Issues:
+ *  - #60 chore: check replacing grunt-rollup with grunt-call-rollup
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -26,11 +36,11 @@ describe( "00.02.config.rollup.spec.js", function () {
   const config  = require( "../../../.config/grunt/call_rollup.js" )( grunt, options );
 
   describe( "Testing the configuration of the task 'call_rollup' (#60).", function () {
-    it( "should name an existing Rollup configuration file", function () {
+    it( "should name an existing Rollup configuration file (#60)", function () {
         expect( config.options.config ).to.be( ".config/rollup/rollup.config.cjs" );
         expect( fs.existsSync( config.options.config )).to.be( true );
     });
-    it( "should take the input and the output file from LIBDIR and BUILDDIR", function () {
+    it( "should take the input and the output file from LIBDIR and BUILDDIR (#60)", function () {
         expect( config.build.options.override ).to.eql({ input: "src/lib/index.js",
                                                          file:  "build/lib/index.js" });
     });
@@ -50,11 +60,11 @@ describe( "00.02.config.rollup.spec.js", function () {
         .catch(( error ) => { done( error ); });
     });
 
-    it( "should load one bundle without warnings", function () {
+    it( "should load one bundle without warnings (#60)", function () {
         expect( loaded.options ).to.have.length( 1 );
         expect( loaded.warnings.count ).to.be( 0 );
     });
-    it( "should fail if the configuration file does not exist", function ( done ) {
+    it( "should fail if the configuration file does not exist (#60)", function ( done ) {
         loadConfigFile( path.resolve( ".config/rollup/missing.config.cjs" ), { })
           .then(( value ) => { done( new Error( "Should be rejected!" )); },
                 ( error ) => {
@@ -64,18 +74,18 @@ describe( "00.02.config.rollup.spec.js", function () {
            })
           .catch(( error ) => { done( error ); });
     });
-    it( "should bundle src/lib/index.js and keep the Node.js modules fs, path and util external", function () {
+    it( "should bundle src/lib/index.js and keep the Node.js modules fs, path and util external (#60)", function () {
         const bundle = loaded.options[ 0 ];
         expect( bundle.input ).to.be( "src/lib/index.js" );
         expect( bundle.external ).to.eql([ "fs", "path", "util" ]);
     });
-    it( "should use the plugins commonjs and terser", function () {
+    it( "should use the plugins commonjs and terser (#60)", function () {
         // loadConfigFile adds the plugin "stdin" of Rollup's command line itself
         const names = loaded.options[ 0 ].plugins.map(( plugin ) => plugin.name )
                                                  .filter(( name ) => name !== "stdin" );
         expect( names ).to.eql([ "commonjs", "terser" ]);
     });
-    it( "should write build/lib/index.js as CommonJS with an inline source map", function () {
+    it( "should write build/lib/index.js as CommonJS with an inline source map (#60)", function () {
         const output = loaded.options[ 0 ].output;
         expect( output ).to.have.length( 1 );
         expect( output[ 0 ].file      ).to.be( "build/lib/index.js" );
