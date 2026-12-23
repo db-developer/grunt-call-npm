@@ -55,8 +55,8 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`, `copy:test`,
-  then `nyc_mocha` on `src/test/**/*.spec.js`. Tests and coverage run in one
-  pass.
+  then `nyc_mocha:test_and_coverage` on `src/test/lib/**/*.spec.js`. Tests
+  and coverage run in one pass.
 - `npx grunt coverage`: the same chain without `check_outdated`; ESLint runs.
   The thresholds apply per file.
 - `npx grunt build`: ESLint, cleans `build/`, copies, writes
@@ -68,6 +68,12 @@ Node.js 24 or later is required.
   instead of `call_npm`, because the plugin cannot pack itself with its own
   task. Run `build` first: it creates `dist/`, which `npm pack` does not
   create.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the
+  current and with the lowest supported `grunt` into
+  `src/test/tmp/package/current/` and `.../lowest/` (`shell:current`,
+  `shell:lowest`, for the same reason as `shell:npm_pack`), and runs the
+  tests in `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run
+  `build` first. Needs network access.
 
 ## Testing Guidelines
 
