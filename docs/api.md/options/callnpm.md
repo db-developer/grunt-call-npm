@@ -10,6 +10,7 @@
 
 * [grunt-call-npm/options/callnpm](#module_grunt-call-npm/options/callnpm)
     * [.getArguments()](#module_grunt-call-npm/options/callnpm.getArguments) ⇒ <code>Object</code>
+    * [.getDryrun([value])](#module_grunt-call-npm/options/callnpm.getDryrun) ⇒ <code>boolean</code>
     * [.getOptions()](#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
     * [.getNpmCli([env], [execPath], [platform], [exists])](#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
     * [.toCommand(npmcli, cmd, [args])](#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
@@ -23,6 +24,35 @@
 > Returns the default arguments for call_npm task.
 
 **Returns**: <code>Object</code> - Default arguments { cmd, args, dryrun }  
+
+<br><a name="module_grunt-call-npm/options/callnpm.getDryrun"></a>
+
+### grunt-call-npm/options/callnpm.getDryrun([value]) ⇒ <code>boolean</code>
+> Determines whether the task runs as a dry run (#127). The first of
+>  these that is set applies:
+> 
+>  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
+>     count as not set;
+>  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
+>     or `""` counts as not set;
+>  3. the default `false`.
+> 
+>  `DRYRUN` is read only if the option is not set.
+
+**Returns**: <code>boolean</code> - `true` for a dry run  
+**Throws**:
+
+- <code>TypeError</code> If `value` is neither `true`, `false`,
+                                  `null` nor `undefined`, or if the option
+                                  is not set and `DRYRUN` is neither
+                                  `"true"`, `"false"` nor `""`. Strings
+                                  are not accepted as option values.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [value] | <code>boolean</code>, <code>null</code> | The value of the option `dryrun` |
+
 
 <br><a name="module_grunt-call-npm/options/callnpm.getOptions"></a>
 
@@ -110,12 +140,15 @@
 >  - The values of `opts.env` and the content of `opts.stdio` are not
 >    checked; Node.js validates them.
 >  - The options of the task are not changed; arrays and `opts.env` are copied.
+>  - `dryrun` is resolved by `getDryrun()`: if the option is not set, the
+>    environment variable `DRYRUN` decides (#127).
 
 **Returns**: <code>Object</code> - Resolved task options; `exec` only if it is set  
 **Throws**:
 
 - <code>TypeError</code> If an option has an invalid value, with the message
-                             `Invalid value for option '<path>': expected <valid values>, got <value>`
+                             `Invalid value for option '<path>': expected <valid values>, got <value>`,
+                             or if `DRYRUN` has an invalid value (see `getDryrun`)
 
 
 | Param | Type | Description |

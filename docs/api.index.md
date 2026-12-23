@@ -10,6 +10,7 @@
     * [.toArgs(grunt, task, [options])](api.md/options/index.md#module_grunt-call-npm/options.toArgs) ⇒ <code>Object</code>
 * [grunt-call-npm/options/callnpm](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm)
     * [.getArguments()](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getArguments) ⇒ <code>Object</code>
+    * [.getDryrun([value])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getDryrun) ⇒ <code>boolean</code>
     * [.getOptions()](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getOptions) ⇒ <code>Object</code>
     * [.getNpmCli([env], [execPath], [platform], [exists])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
     * [.toCommand(npmcli, cmd, [args])](api.md/options/callnpm.md#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
