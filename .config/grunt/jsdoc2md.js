@@ -3,7 +3,7 @@
  *  Licensed under the MIT license.
  */
 
-// Note: This is used for running tests only!
+// Generates the API documentation (npx grunt docs).
 module.exports = function ( grunt, options ) {
   return {
     api: {

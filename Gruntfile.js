@@ -35,18 +35,18 @@ module.exports = function( grunt ) {
   require( "load-grunt-config" )( grunt, { configPath: GRUNTCONFDIR, data: env });
   require( "load-grunt-tasks"  )( grunt );
 
-  // run lint and all tests by default before packaging
+  // run all: tests, API documentation, build and the test of the packed plugin
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
                                          strings.TESTPACKAGE ]);
 
-  // run lint and all tests by default before packaging
+  // run build: lint, then write the package into build/ (runs no tests)
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
                                          strings.MKDIR,    `${ strings.COPY  }:build`,
                                          strings.JSONFILE,  strings.BUILDRO ]);
 
   grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
-  // run coverage (required by travis)
+  // run coverage
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           `${ strings.COPY }:test`,
                                           `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);

@@ -27,8 +27,9 @@ without a shell: the task spawns the Node.js binary with npm's `npm-cli.js`
   - `src/tasks/tasks.js`: the Grunt entry point. It delegates to `src/lib/`.
   - `src/lib/`: the internal implementation (task registration, options,
     the spawn of npm).
-- Tests live in `src/test/lib/`. There are no templates in
-  `src/test/templates/` yet.
+- Tests live in `src/test/lib/`. `src/test/templates/package/` holds the
+  empty project in which `src/test/package/` tests the packed plugin
+  (`test_package`).
 - `.config/grunt/call_npm.js` is a test configuration: the test helper
   `src/test/lib/00.00.constants.js` runs the task with it to get a real
   Grunt task object. Do not change it.
