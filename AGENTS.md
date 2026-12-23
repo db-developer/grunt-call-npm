@@ -14,7 +14,8 @@ apply to all Grunt projects; topics are matched by the name of their heading.
 `grunt-call-npm` is a Grunt plugin written in CommonJS JavaScript. It
 provides the multi-task `call_npm`, which runs `npm <cmd> <args>` through
 `grunt.util.spawn`. Its options are `cmd` (default `help`), `args`,
-`dryrun`, `exec` (path to a different `npm-cli.js`) and `opts`, which is
+`dryrun` (if it is not set, the environment variable `DRYRUN` decides),
+`exec` (path to a different `npm-cli.js`) and `opts`, which is
 passed on to the spawn call (`cwd`, `env`, `quiet` and `stdio`). npm runs
 without a shell: the task spawns the Node.js binary with npm's `npm-cli.js`
 (`getNpmCli`, `toCommand`), which avoids the deprecation warning DEP0190

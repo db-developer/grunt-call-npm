@@ -3,6 +3,7 @@
  */
 "use strict";
 
+const util      = require( "util"        );
 const expect    = require( "expect.js"   );
 const constants = require( "./00.00.constants" );
 
@@ -17,7 +18,24 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
 
   const callnpm = require( "../../lib/options/callnpm" );
 
+  // runs 'fn' with the environment variable DRYRUN set to 'value' ('undefined': not set) (#127)
+  function withDryrunEnv( value, fn ) {
+    const original = process.env.DRYRUN;
+    if ( value === undefined ) { delete process.env.DRYRUN;  }
+    else                       { process.env.DRYRUN = value; }
+    try     { return fn(); }
+    finally {
+      if ( original === undefined ) { delete process.env.DRYRUN;     }
+      else                          { process.env.DRYRUN = original; }
+    }
+  }
+
   describe( "Testing exports of module 'options/callnpm'", function () {
+    it( "Function 'getDryrun' should exist", function () {
+        expect( callnpm.getDryrun    ).not.to.be( undefined  );
+        expect( callnpm.getDryrun    ).not.to.be( null       );
+        expect( callnpm.getDryrun    ).to.be.a(   "function" );
+    });
     it( "Function 'getArguments' should exist", function () {
         expect( callnpm.getArguments ).not.to.be( undefined  );
         expect( callnpm.getArguments ).not.to.be( null       );
@@ -47,6 +65,60 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         expect( callnpm.toCommand      ).not.to.be( undefined  );
         expect( callnpm.toCommand      ).not.to.be( null       );
         expect( callnpm.toCommand      ).to.be.a(   "function" );
+    });
+  });
+  describe( "Testing function 'getDryrun' of module 'options/callnpm' (#127)", function () {
+    const MSG_OPTION     = "Invalid value for option 'dryrun': expected true or false, got";
+    const MSG_ENV        = "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got";
+    // option values that count as not set, and invalid option values
+    const UNSET_OPTION   = [ undefined, null ];
+    const INVALID_OPTION = [ "true", "false", "", 0, 1, { }, [ ], new Boolean( true ) ];
+    // values of DRYRUN that count as not set, and invalid values of DRYRUN
+    const UNSET_ENV      = [ undefined, "" ];
+    const INVALID_ENV    = [ "1", "0", "yes", "TRUE", "False", " true" ];
+
+    // expects 'fn' to throw a TypeError with message 'errmsg'
+    function expectTypeError( fn, errmsg ) {
+      expect( fn ).to.throwException(( error ) => {
+        expect( error ).to.be.a( TypeError );
+        expect( error.message ).to.be( errmsg );
+      });
+    }
+
+    [ ...UNSET_ENV, "true", "false", ...INVALID_ENV ].forEach(( envvalue ) => {
+      [ true, false ].forEach(( value ) => {
+        it( `should return ${ value } for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expect( withDryrunEnv( envvalue, () => callnpm.getDryrun( value ))).to.be( value );
+        });
+      });
+      INVALID_OPTION.forEach(( value ) => {
+        it( `should throw for option ${ util.inspect( value )} and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expectTypeError(() => { withDryrunEnv( envvalue, () => callnpm.getDryrun( value )); },
+                            `${ MSG_OPTION } ${ util.inspect( value )}` );
+        });
+      });
+    });
+    UNSET_OPTION.forEach(( value ) => {
+      UNSET_ENV.forEach(( envvalue ) => {
+        it( `should return the default false for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expect( withDryrunEnv( envvalue, () => callnpm.getDryrun( value ))).to.be( false );
+        });
+      });
+      it( `should return true for option ${ value } and DRYRUN "true"`, function () {
+          expect( withDryrunEnv( "true", () => callnpm.getDryrun( value ))).to.be( true );
+      });
+      it( `should return false for option ${ value } and DRYRUN "false"`, function () {
+          expect( withDryrunEnv( "false", () => callnpm.getDryrun( value ))).to.be( false );
+      });
+      INVALID_ENV.forEach(( envvalue ) => {
+        it( `should throw for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expectTypeError(() => { withDryrunEnv( envvalue, () => callnpm.getDryrun( value )); },
+                            `${ MSG_ENV } ${ util.inspect( envvalue )}` );
+        });
+      });
+    });
+    it( "should be callable without parameter and return the default false without DRYRUN", function () {
+        expect( withDryrunEnv( undefined, () => callnpm.getDryrun())).to.be( false );
     });
   });
   describe( "Testing function 'getNpmCli' of module 'options/callnpm'", function () {
@@ -472,6 +544,38 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         const value = callnpm.toArgs( env.grunt, env.task, { cmd: "help", args: [], dryrun: true } );
         // console.log( value );
         expect( value       ).to.be.an( "object" );
+        expect( value.dryrun ).to.be( true );
+    });
+    /** *******************************************************************************************
+     *
+     *  Test the environment variable DRYRUN (#127)...
+     *
+     */// *****************************************************************************************
+    it( "should return a dry run if the option 'dryrun' is not set and DRYRUN is \"true\" (#127)", function () {
+        const value = withDryrunEnv( "true", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help" })}));
+        expect( value.dryrun ).to.be( true );
+    });
+    it( "should not return a dry run if the option 'dryrun' is not set and DRYRUN is \"false\" (#127)", function () {
+        const value = withDryrunEnv( "false", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help" })}));
+        expect( value.dryrun ).to.be( undefined );
+    });
+    it( "should not return a dry run if the option 'dryrun' is false and DRYRUN is \"true\" (#127)", function () {
+        const value = withDryrunEnv( "true", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help", dryrun: false })}));
+        expect( value.dryrun ).to.be( undefined );
+    });
+    it( "should return a dry run if the option 'dryrun' is null and DRYRUN is \"true\" (#127)", function () {
+        const value = withDryrunEnv( "true", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help", dryrun: null })}));
+        expect( value.dryrun ).to.be( true );
+    });
+    it( "should throw if the option 'dryrun' is not set and DRYRUN is invalid (#127)", function () {
+        expect(() => { withDryrunEnv( "yes", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help" })})); })
+          .to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got 'yes'" );
+          });
+    });
+    it( "should ignore an invalid DRYRUN if the option 'dryrun' is set (#127)", function () {
+        const value = withDryrunEnv( "yes", () => callnpm.toArgs( env.grunt, { options: () => ({ cmd: "help", dryrun: true })}));
         expect( value.dryrun ).to.be( true );
     });
   });

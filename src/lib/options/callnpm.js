@@ -30,6 +30,7 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
     ERROR_MSG_NPMCLI_NOT_FOUND:       `callnpm.js - Function 'getNpmCli': npm-cli.js not found, checked:`,
+    ERROR_MSG_INVALID_DRYRUN_ENV:     `Invalid value for environment variable 'DRYRUN': expected "true" or "false", got`,
     INHERIT:                          "inherit",
     HELP:                             "help",
     NPM:                              "npm",
@@ -89,6 +90,12 @@ const _KINDS = {
 function _invalid( path, expected, value ) {
   return new TypeError( `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
 }
+
+/**
+ *  Values of the environment variable `DRYRUN` and their meaning (#127).
+ *  @ignore
+ */
+const _DRYRUN_ENV = { "true": true, "false": false };
 
 /**
  *  Returns whether `value` means "not set" (`undefined` or `null`).
@@ -183,6 +190,43 @@ module.exports.getArguments = function getArguments() {
     args:     [],               // default arguments passed to 'npm <command> args'
     dryrun:   false             // dry run - do nothing just print cmd line
   };
+}
+
+/**
+ *  Determines whether the task runs as a dry run (#127). The first of
+ *  these that is set applies:
+ *
+ *  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
+ *     count as not set;
+ *  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
+ *     or `""` counts as not set;
+ *  3. the default `false`.
+ *
+ *  `DRYRUN` is read only if the option is not set.
+ *
+ *  @function module:grunt-call-npm/options/callnpm.getDryrun
+ *  @param   {boolean|null} [value]  The value of the option `dryrun`
+ *  @returns {boolean}               `true` for a dry run
+ *  @throws  {TypeError}             If `value` is neither `true`, `false`,
+ *                                   `null` nor `undefined`, or if the option
+ *                                   is not set and `DRYRUN` is neither
+ *                                   `"true"`, `"false"` nor `""`. Strings
+ *                                   are not accepted as option values.
+ */
+module.exports.getDryrun = function getDryrun( value ) {
+  if ( ! _isUnset( value )) {
+    if ( ! _KINDS.boolean.test( value )) {
+         throw _invalid( "dryrun", _KINDS.boolean.expected, value );
+    }
+    return value;
+  }
+
+  const env = process.env.DRYRUN;
+  if (( env === undefined ) || ( env === "" )) { return module.exports.getArguments().dryrun; }
+  if ( ! Object.hasOwn( _DRYRUN_ENV, env )) {
+       throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_DRYRUN_ENV } ${ util.inspect( env )}` );
+  }
+  return _DRYRUN_ENV[ env ];
 }
 
 /**
@@ -296,13 +340,16 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  - The values of `opts.env` and the content of `opts.stdio` are not
  *    checked; Node.js validates them.
  *  - The options of the task are not changed; arrays and `opts.env` are copied.
+ *  - `dryrun` is resolved by `getDryrun()`: if the option is not set, the
+ *    environment variable `DRYRUN` decides (#127).
  *
  *  @function module:grunt-call-npm/options/callnpm.getTaskOptions
  *  @param   {grunt.task} task    The current Grunt task instance
  *  @param   {grunt}      [grunt] The Grunt runtime, to read the raw configuration
  *  @returns {Object}           Resolved task options; `exec` only if it is set
  *  @throws  {TypeError}        If an option has an invalid value, with the message
- *                              `Invalid value for option '<path>': expected <valid values>, got <value>`
+ *                              `Invalid value for option '<path>': expected <valid values>, got <value>`,
+ *                              or if `DRYRUN` has an invalid value (see `getDryrun`)
  */
 module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
   const taskopts   = task.options();
@@ -311,8 +358,8 @@ module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
   const options    = _take( taskopts, "", module.exports.getArguments(), {
                        cmd:    "string",
                        args:   "strings",
-                       dryrun: "boolean",
                        exec:   "string" });
+  options.dryrun   = module.exports.getDryrun( taskopts.dryrun );
   options.opts     = _take( spawnopts, "opts.", { ...spawnopts, ...module.exports.getOptions()}, {
                        cwd:    "string",
                        env:    "env",

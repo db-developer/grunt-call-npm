@@ -161,7 +161,7 @@ Strings are not converted: `"false"` is not `false`.
 | --- | --- | --- | --- |
 | `cmd` | a non-empty string | `"help"` | the npm command |
 | `args` | an array of strings | `[ ]` | appended to the command unchanged, also an empty string |
-| `dryrun` | `true`, `false` | `false` | `true`: only print the command line |
+| `dryrun` | `true`, `false` | `DRYRUN`, else `false` | `true`: only print the command line, see [Dry run](#dry-run) |
 | `exec` | a non-empty string | the task searches for npm | path to the `npm-cli.js` to run, see [How npm is started](#how-npm-is-started) |
 | `opts` | an object | `{ }` | its properties below |
 | `opts.cwd` | a non-empty string | `process.cwd()` | working directory of npm |
@@ -183,11 +183,48 @@ option of `child_process::spawn` in `opts` takes a function.
 
 Every entry of `args` is a string, also a number: write `[ "--depth", "5" ]`, not `[ "--depth", 5 ]`.
 
-A value from outside, e.g. from the environment, is always a string. The task rejects a string instead
-of guessing its meaning, and `Boolean( "false" )` is `true`. Convert the value to a boolean yourself:
+A value from outside, e.g. from another environment variable than `DRYRUN`, is always a string. The
+task rejects a string instead of guessing its meaning, and `Boolean( "false" )` is `true`. Convert the
+value to a boolean yourself:
 
 ```javascript
-options: { dryrun: process.env.DRYRUN === "true" }   // only "true" turns the dry run on
+options: { dryrun: process.env.CALL_NPM_DRYRUN === "true" }   // only "true" turns the dry run on
+```
+
+### Dry run
+
+A dry run only prints the command line; npm is not started. The first of these that is set applies:
+
+1. the option `dryrun`,
+2. the environment variable `DRYRUN`,
+3. the default `false`.
+
+| Value of the option `dryrun` | Result |
+| --- | --- |
+| `true` | dry run |
+| `false` | npm runs, also if `DRYRUN` is `"true"` |
+| not set, `undefined`, `null` | `DRYRUN` decides |
+| any other value (also `"true"` and `"false"`) | the task fails |
+
+| Value of the environment variable `DRYRUN` | Result |
+| --- | --- |
+| `"true"` | dry run |
+| `"false"` | npm runs |
+| not set, `""` | the default `false`: npm runs |
+| any other value (`"1"`, `"yes"`, `"TRUE"`) | the task fails with `Invalid value for environment variable 'DRYRUN': expected "true" or "false", got <value>` |
+
+`DRYRUN` is read only if the option is not set. The variable is meant for all db-developer Grunt
+plugins with a `dryrun` option, so that one variable sends all of them into a dry run without a change
+to the Gruntfile:
+
+```bash
+DRYRUN=true grunt call_npm
+```
+
+A target that must always run sets the option, which wins over the variable:
+
+```javascript
+always: { options: { cmd: "config", args: [ "get", "prefix" ], dryrun: false }}   // runs npm, also with DRYRUN=true
 ```
 
 ### How npm is started
@@ -228,7 +265,8 @@ The public interface of the plugin is:
 - the task name `call_npm` and its registration with
   `grunt.loadNpmTasks( "grunt-call-npm" )`
 - the task options documented in section [usage](#usage) (`cmd`, `args`,
-  `dryrun`, `exec` and `opts`), together with their defaults
+  `dryrun`, `exec` and `opts`), together with their defaults, and the
+  environment variable `DRYRUN` (see [Dry run](#dry-run))
 - the documented behavior: the task runs `npm <cmd> <args>` without a shell
   as described in [How npm is started](#how-npm-is-started), passes `opts`
   on to `child_process::spawn`, and fails if npm cannot be started or exits

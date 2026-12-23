@@ -30,7 +30,15 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [3.0.2] - \<date\>
+## [3.1.0] - \<date\>
+
+### Added
+
+- The environment variable `DRYRUN` switches on a dry run when the option
+  `dryrun` is not set: `"true"` or `"false"`; not set or `""` counts as not
+  set. The option has priority, so `dryrun: false` runs npm also with
+  `DRYRUN=true`. Any other value makes the task fail with
+  `TypeError: Invalid value for environment variable 'DRYRUN': expected "true" or "false", got <value>` (#127)
 
 ### Changed
 
