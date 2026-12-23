@@ -87,7 +87,7 @@ const _KINDS = {
  *  @ignore
  */
 function _invalid( path, expected, value ) {
-  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
+  return new TypeError( `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
 }
 
 /**
@@ -302,7 +302,7 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
  *  @param   {grunt}      [grunt] The Grunt runtime, to read the raw configuration
  *  @returns {Object}           Resolved task options; `exec` only if it is set
  *  @throws  {TypeError}        If an option has an invalid value, with the message
- *                              `Invalid option '<path>': expected <valid values>, got <value>`
+ *                              `Invalid value for option '<path>': expected <valid values>, got <value>`
  */
 module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
   const taskopts   = task.options();

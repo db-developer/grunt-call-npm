@@ -154,7 +154,7 @@ For `npm <command>` and supported command-line arguments, see the
 
 The task checks every option before it starts npm. An option that is not set, `undefined` or `null`
 gets its default (`null` resets a value set on the task level for one target). Any other invalid value
-makes the task fail with `Invalid option '<option>': expected <valid values>, got <value>`.
+makes the task fail with `Invalid value for option '<option>': expected <valid values>, got <value>`.
 Strings are not converted: `"false"` is not `false`.
 
 | Option | Valid values | Default | Result |

@@ -115,7 +115,7 @@
 **Throws**:
 
 - <code>TypeError</code> If an option has an invalid value, with the message
-                             `Invalid option '<path>': expected <valid values>, got <value>`
+                             `Invalid value for option '<path>': expected <valid values>, got <value>`
 
 
 | Param | Type | Description |
