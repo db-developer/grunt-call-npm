@@ -18,6 +18,8 @@ const env = {
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
   LIBDIR:       path.posix.join( `${ strings.SRC  }`, `${ strings.LIB }`     ),
+  PACKAGEDIR:   path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }`, `${ strings.PACKAGE }` ),
+  PKGTESTDIR:   path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.PACKAGE }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
   TASKSDIR:     path.posix.join( `${ strings.SRC  }`, `${ strings.TASKS }`   ),
@@ -35,7 +37,7 @@ module.exports = function( grunt ) {
 
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
-                                         strings.DIST ]);
+                                         strings.TESTPACKAGE ]);
 
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
@@ -46,7 +48,8 @@ module.exports = function( grunt ) {
 
   // run coverage (required by travis)
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-                                          `${ strings.COPY }:test`, strings.NYCMOCHA ]);
+                                          `${ strings.COPY }:test`,
+                                          `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
@@ -59,5 +62,16 @@ module.exports = function( grunt ) {
 
   // run test
   grunt.registerTask( strings.TEST,    [ strings.CHKOUTDATED, strings.ESLINT, strings.CLEAN,
-                                         strings.MKDIR, `${ strings.COPY }:test`, strings.NYCMOCHA ]);
+                                         strings.MKDIR, `${ strings.COPY }:test`,
+                                         `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
+
+  // run test_package: pack build/ into dist/, install the tgz into an empty
+  // project twice (the current and the lowest supported versions of the peer
+  // dependencies) and run the plugin there; run build first. The installs run
+  // with shell, not call_npm: this plugin does not run itself in its own build
+  grunt.registerTask( strings.TESTPACKAGE, [ strings.DIST,
+                                             `${ strings.CLEAN }:${ strings.PACKAGE }`,
+                                             `${ strings.SHELL }:${ strings.CURRENT }`,
+                                             `${ strings.SHELL }:${ strings.LOWEST  }`,
+                                             `${ strings.NYCMOCHA }:${ strings.PACKAGE }` ]);
 };

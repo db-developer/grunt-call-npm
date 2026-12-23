@@ -24,12 +24,13 @@ Grunt is a devDependency of this project. Run its tasks with
 
 | Task | Steps | Result |
 | --- | --- | --- |
-| `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
-| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Lint and tests with coverage, without `check_outdated` |
+| `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
+| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Lint and tests with coverage, without `check_outdated` |
 | `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `shell:npm_pack` | `dist/grunt-call-npm-<version>.tgz`; run `build` first |
-| `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
+| `test_package` | `dist`, `clean:package`, `shell:current`, `shell:lowest`, `nyc_mocha:package` | Packs `build/` and tests the packed plugin in an empty project, with the current and with the lowest supported version of `grunt` (see [Testing](#testing)); run `build` first |
+| `all` | `test`, `docs`, `build`, `test_package` | Everything above; also the default task (`npx grunt`) |
 
 ## Testing
 
@@ -41,10 +42,22 @@ file names. Some of them run npm for real (`npm help`,
 `npm config get`), so npm must be available. Run them with
 `npx grunt test`.
 
-The tests load `src/`, not the packed package. The workflow "Range test"
-(`.github/workflows/range-test.yml`) installs the packed plugin in an empty
-project and runs it there with the lowest supported Grunt version. It is
-started by hand, before every release.
+The tests load `src/`, not the packed package. `npx grunt test_package`
+(after `npx grunt build`) tests the package that npm gets: it packs
+`build/` into `dist/` and installs the `.tgz` twice into an empty project
+below `src/test/tmp/package/`:
+
+- `current`: with the version of `grunt` that this project installs
+  (`package-lock.json`);
+- `lowest`: with the lowest version that `peerDependencies` allows.
+
+The tests in `src/test/package/` then run the plugin there through Grunt:
+a target that changes `package.json` with `npm pkg set`, a dry run by the
+environment variable `DRYRUN` and by the option `dryrun` that change
+nothing, a target with an invalid option and a target that does not
+exist. The targets that must fail also check the message. The CI and the
+release workflow run `test_package` after the build; a release publishes
+exactly the tested `.tgz`.
 
 ## Code coverage
 
@@ -155,6 +168,9 @@ npm lists the packages:
   `call_npm:pack` of the other packages. That task is this plugin, and a
   plugin does not run itself in its own build (see
   [design decisions](design-decisions.md#grunt-packages-a-plugin-does-not-run-itself-in-its-own-build)).
+- For the same reason, `test_package` installs the packed plugin with
+  `shell:current` and `shell:lowest`, not with `call_npm:current` and
+  `call_npm:lowest`.
 
 ### Consequences
 
