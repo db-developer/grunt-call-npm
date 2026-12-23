@@ -59,75 +59,117 @@ describe( "02.02.options.instances.spec.js", function () {
     const signal = new AbortController().signal;
     const other  = new AbortController().signal;
 
-    it( "a signal of the target", async function () {
-        const opts = await optsOf({ t: { options: { opts: { signal }}}});
-        expect( opts.signal === signal ).to.be( true );
+    it( "a signal of the target", function ( done ) {
+        optsOf({ t: { options: { opts: { signal }}}})
+          .then(( opts ) => {
+                  expect( opts.signal === signal ).to.be( true );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "a signal of the task level, if the target has no options", async function () {
-        const opts = await optsOf({ options: { opts: { signal }}, t: { }});
-        expect( opts.signal === signal ).to.be( true );
+    it( "a signal of the task level, if the target has no options", function ( done ) {
+        optsOf({ options: { opts: { signal }}, t: { }})
+          .then(( opts ) => {
+                  expect( opts.signal === signal ).to.be( true );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "a signal of the task level, if the target sets other options", async function () {
-        const opts = await optsOf({ options: { opts: { signal }}, t: { options: { cmd: "help" }}});
-        expect( opts.signal === signal ).to.be( true );
+    it( "a signal of the task level, if the target sets other options", function ( done ) {
+        optsOf({ options: { opts: { signal }}, t: { options: { cmd: "help" }}})
+          .then(( opts ) => {
+                  expect( opts.signal === signal ).to.be( true );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "the signal of the target replaces the one of the task level", async function () {
-        const opts = await optsOf({ options: { opts: { signal: other }}, t: { options: { opts: { signal }}}});
-        expect( opts.signal === signal ).to.be( true );
+    it( "the signal of the target replaces the one of the task level", function ( done ) {
+        optsOf({ options: { opts: { signal: other }}, t: { options: { opts: { signal }}}})
+          .then(( opts ) => {
+                  expect( opts.signal === signal ).to.be( true );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "'opts' of the target replaces the whole 'opts' of the task level", async function () {
-        const opts = await optsOf({ options: { opts: { signal }}, t: { options: { opts: { timeout: 5 }}}});
-        expect( opts.timeout ).to.be( 5 );
-        expect( opts ).not.to.have.property( "signal" );
+    it( "'opts' of the target replaces the whole 'opts' of the task level", function ( done ) {
+        optsOf({ options: { opts: { signal }}, t: { options: { opts: { timeout: 5 }}}})
+          .then(( opts ) => {
+                  expect( opts.timeout ).to.be( 5 );
+                  expect( opts ).not.to.have.property( "signal" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "a stream in 'stdio'", async function () {
+    it( "a stream in 'stdio'", function ( done ) {
         const stdio = [ "ignore", process.stdout, "inherit" ];
-        const opts  = await optsOf({ t: { options: { opts: { stdio }}}});
-        expect( opts.stdio.length ).to.be( 3 );
-        expect( opts.stdio[ 0 ] ).to.be( "ignore" );
-        expect( opts.stdio[ 1 ] === process.stdout ).to.be( true );
-        expect( opts.stdio[ 2 ] ).to.be( "inherit" );
+        optsOf({ t: { options: { opts: { stdio }}}})
+          .then(( opts ) => {
+                  expect( opts.stdio.length ).to.be( 3 );
+                  expect( opts.stdio[ 0 ] ).to.be( "ignore" );
+                  expect( opts.stdio[ 1 ] === process.stdout ).to.be( true );
+                  expect( opts.stdio[ 2 ] ).to.be( "inherit" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 
   describe( "All other values still come from Grunt (#120)", function () {
     const signal = new AbortController().signal;
 
-    it( "templates are replaced, also next to an instance", async function () {
-        const opts = await optsOf({ t: { options: { opts: {
-                       signal, cwd: "<%= 'a' + 'b' %>", stdio: [ "<%= 'ig' + 'nore' %>", process.stdout ],
-                       env: { A: "<%= 1 + 1 %>" }}}}});
-        expect( opts.cwd        ).to.be( "ab"     );
-        expect( opts.stdio[ 0 ] ).to.be( "ignore" );
-        expect( opts.env        ).to.eql({ A: "2" });
+    it( "templates are replaced, also next to an instance", function ( done ) {
+        optsOf({ t: { options: { opts: {
+                 signal, cwd: "<%= 'a' + 'b' %>", stdio: [ "<%= 'ig' + 'nore' %>", process.stdout ],
+                 env: { A: "<%= 1 + 1 %>" }}}}})
+          .then(( opts ) => {
+                  expect( opts.cwd        ).to.be( "ab"     );
+                  expect( opts.stdio[ 0 ] ).to.be( "ignore" );
+                  expect( opts.env        ).to.eql({ A: "2" });
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "a template for 'stdio' is replaced", async function () {
-        const opts = await optsOf({ stdio: [ "ignore", "pipe" ],
-                                    t: { options: { opts: { stdio: `<%= ${ TASKNAME }.stdio %>` }}}});
-        expect( opts.stdio ).to.eql([ "ignore", "pipe" ]);
+    it( "a template for 'stdio' is replaced", function ( done ) {
+        optsOf({ stdio: [ "ignore", "pipe" ],
+                 t: { options: { opts: { stdio: `<%= ${ TASKNAME }.stdio %>` }}}})
+          .then(( opts ) => {
+                  expect( opts.stdio ).to.eql([ "ignore", "pipe" ]);
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "'env: process.env' is accepted and copied", async function () {
-        const opts = await optsOf({ t: { options: { opts: { env: process.env }}}});
-        expect( opts.env === process.env ).to.be( false );
-        expect( Object.keys( opts.env ).length ).to.be( Object.keys( process.env ).length );
+    it( "'env: process.env' is accepted and copied", function ( done ) {
+        optsOf({ t: { options: { opts: { env: process.env }}}})
+          .then(( opts ) => {
+                  expect( opts.env === process.env ).to.be( false );
+                  expect( Object.keys( opts.env ).length ).to.be( Object.keys( process.env ).length );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
     [[ "the target",            { t: "<%= shared_120 %>" }                        ],
      [ "'options' of a target", { t: { options: "<%= shared_120.options %>" }}    ],
      [ "'opts' of a target",    { t: { options: { opts: "<%= shared_120.options.opts %>" }}}]].forEach(([ name, target ]) => {
-      it( `a template for ${ name } does not fall back to the signal of the task level`, async function () {
+      it( `a template for ${ name } does not fall back to the signal of the task level`, function ( done ) {
           env.grunt.config.set( "shared_120", { options: { opts: { signal: "marker" }}});
-          const opts = await optsOf({ options: { opts: { signal }}, ...target });
-          expect( opts.signal ).to.be( "marker" );
+          optsOf({ options: { opts: { signal }}, ...target })
+            .then(( opts ) => {
+                    expect( opts.signal ).to.be( "marker" );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
       });
     });
-    it( "an instance for a known option is rejected with its name", async function () {
+    it( "an instance for a known option is rejected with its name", function ( done ) {
         const cwd = new AbortController().signal;
-        await optsOf({ t: { options: { opts: { cwd }}}}).then(
-          ( ) => { throw new Error( "Should be rejected!" ); },
-          ( error ) => {
-            expect( error ).to.be.a( TypeError );
-            expect( error.message ).to.contain( "Invalid value for option 'opts.cwd': expected a non-empty string, got AbortSignal" );
-          });
+        optsOf({ t: { options: { opts: { cwd }}}})
+          .then(( opts  ) => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error ).to.be.a( TypeError );
+                  expect( error.message ).to.contain( "Invalid value for option 'opts.cwd': expected a non-empty string, got AbortSignal" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 
@@ -143,18 +185,23 @@ describe( "02.02.options.instances.spec.js", function () {
   describe( "'runTask' with 'opts.signal' (#120)", function () {
     const config = ( signal ) => ({ t: { options: { cmd: "--version", opts: { quiet: true, signal }}}});
 
-    it( "runs npm if the signal is not aborted", async function () {
-        const value = await withTask( config( new AbortController().signal ),
-                                      ( task ) => tasks.runTask( env.grunt, task ));
-        expect( value.result.code ).to.be( 0 );
+    it( "runs npm if the signal is not aborted", function ( done ) {
+        withTask( config( new AbortController().signal ), ( task ) => tasks.runTask( env.grunt, task ))
+          .then(( value ) => {
+                  expect( value.result.code ).to.be( 0 );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "gets rejected with the error of Node.js if the signal is aborted", async function () {
-        await withTask( config( AbortSignal.abort()), ( task ) => tasks.runTask( env.grunt, task )).then(
-          ( ) => { throw new Error( "Should be rejected!" ); },
-          ( error ) => {
-            expect( error.name ).to.be( "AbortError" );
-            expect( error.code ).to.be( "ABORT_ERR"  );
-          });
+    it( "gets rejected with the error of Node.js if the signal is aborted", function ( done ) {
+        withTask( config( AbortSignal.abort()), ( task ) => tasks.runTask( env.grunt, task ))
+          .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error.name ).to.be( "AbortError" );
+                  expect( error.code ).to.be( "ABORT_ERR"  );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 });
