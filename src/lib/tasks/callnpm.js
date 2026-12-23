@@ -19,6 +19,7 @@
  *  - #132 fix: toArgs is async without asynchronous work
  *  - #134 test: unify the file headers of the test files
  *  - #153 docs: list the issues in the file headers of the modules
+ *  - #181 refactor: helper functions of the options and tasks modules are not exported, against design-decisions.md
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -30,10 +31,9 @@
  */
 "use strict";
 
-const fs        = require("fs");
-
 const constants = require("../constants");
 const options   = require("../options/callnpm");
+const utils     = require("../utils");
 
 /**
  *  String table initializer
@@ -61,45 +61,6 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Returns the error to report if the start of a process failed.
- *
- *  Node.js reports a missing working directory as ENOENT of the command, not
- *  of the directory. If `cwd` is the reason, the returned error names it and
- *  keeps the original error in `cause`; any other error is returned unchanged.
- *  @ignore
- */
-function _toSpawnError( error, cwd ) {
-  if (( ! error.syscall ) || ( typeof cwd !== "string" )) { return error; }
-  if ( ! fs.existsSync( cwd )) {
-    return new Error( `cwd: '${ cwd }' does not exist`, { cause: error });
-  }
-  if ( ! fs.statSync( cwd ).isDirectory()) {
-    return new Error( `cwd: '${ cwd }' is not a directory`, { cause: error });
-  }
-  return error;
-}
-
-/**
- *  Returns the error to report if npm was started, but failed.
- *
- *  The message of Grunt is only the captured output of stderr, which is empty
- *  for `stdio: "inherit"` and `"ignore"`. The returned error names the npm
- *  command and the exit code or the signal that ended the process, followed by
- *  that output, and keeps the original error in `cause`. The arguments of the
- *  command are left out on purpose. Without `child` (Grunt did not find the
- *  command) `error` is returned unchanged.
- *  @ignore
- */
-function _toExitError( error, child, npmcmd ) {
-  if ( ! child ) { return error; }
-  const command = npmcmd ? `'npm ${ npmcmd }'` : "npm";
-  const reason  = child.signalCode ? `was ended by signal ${ child.signalCode }`
-                                   : `failed with exit code ${ child.exitCode }`;
-  const output  = error.message ? `:\n${ error.message }` : "";
-  return new Error( `${ command } ${ reason }${ output }`, { cause: error });
-}
-
-/**
  *  Promisified adapter for `grunt.util.spawn`.
  *
  *  Wraps the callback of `grunt.util.spawn` into a Promise, so that `execute`
@@ -120,11 +81,11 @@ function _toExitError( error, child, npmcmd ) {
  */
 module.exports.spawnAsync = function spawnAsync( grunt, config ) {
   return new Promise(( resolve, reject ) => {
-    const fail = ( error ) => { reject( _toSpawnError( error, config?.opts?.cwd )); };
+    const fail = ( error ) => { reject( utils.toSpawnError( error, config?.opts?.cwd )); };
     let   child; // stays undefined if Grunt calls back before 'spawn' returns
     try {
       child = grunt.util.spawn( config, ( error, result ) => {
-        if ( error ) { reject( _toExitError( error, child, config.npmcmd )); }
+        if ( error ) { reject( utils.toExitError( error, child, config.npmcmd )); }
         else         { resolve( result ); }
       });
       // Grunt does not handle this event; there is no child if it did not find the command
