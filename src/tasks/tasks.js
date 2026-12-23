@@ -7,6 +7,11 @@
  *  @module tasks
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #134 test: unify the file headers of the test files
+ *  - #153 docs: list the issues in the file headers of the modules
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *

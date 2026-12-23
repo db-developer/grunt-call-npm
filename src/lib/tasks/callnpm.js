@@ -9,6 +9,17 @@
  *  @module grunt-call-npm/tasks/callnpm
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Task function is excluded from coverage and untested
+ *  - #71 bug: the README example sets cwd where the task ignores it
+ *  - #72 docs: doc comments contain remains of other projects
+ *  - #86 bug: a missing opts.cwd ends Grunt with a misleading error
+ *  - #118 bug: the task does not name the command and the exit code if npm fails
+ *  - #132 fix: toArgs is async without asynchronous work
+ *  - #134 test: unify the file headers of the test files
+ *  - #153 docs: list the issues in the file headers of the modules
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *

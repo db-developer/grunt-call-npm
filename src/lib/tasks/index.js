@@ -6,6 +6,13 @@
  *  @module grunt-call-npm/tasks
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #56 docs: link doc comments by name path instead of page paths
+ *  - #129 docs: the header of tasks/index.js describes the module as intended for external use
+ *  - #134 test: unify the file headers of the test files
+ *  - #153 docs: list the issues in the file headers of the modules
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
