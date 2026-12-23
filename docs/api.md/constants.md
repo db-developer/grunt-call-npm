@@ -2,7 +2,9 @@
 <br><a name="module_grunt-call-npm/constants"></a>
 
 ## grunt-call-npm/constants
-> lib/constants.js: grunt-call-npm
+> src/lib/constants.js: grunt-call-npm
+> 
+>  Name and description of the Grunt task.
 
 
 * [grunt-call-npm/constants](#module_grunt-call-npm/constants)

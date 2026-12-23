@@ -2,10 +2,10 @@
 <br><a name="module_grunt-call-npm"></a>
 
 ## grunt-call-npm
-> lib/index.js: grunt-call-npm
+> src/lib/index.js: grunt-call-npm
 > 
-> Package interface of grunt-call-npm.
-> All static members of this module are available for 3rd party access.
+>  Entry module of the bundle, loaded by `tasks/tasks.js`.
+>  It is not part of the public interface.
 
 
 <br><a name="module_grunt-call-npm.registerMultiTask"></a>

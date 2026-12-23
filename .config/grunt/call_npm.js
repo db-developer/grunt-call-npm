@@ -1,5 +1,5 @@
 /**
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  */
 

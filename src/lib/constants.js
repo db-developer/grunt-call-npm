@@ -1,10 +1,15 @@
 /**
- * lib/constants.js: grunt-call-npm
+ *  src/lib/constants.js: grunt-call-npm
  *
- * @module grunt-call-npm/constants
+ *  Name and description of the Grunt task.
+ *
+ *  @module grunt-call-npm/constants
  *
  *//*
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

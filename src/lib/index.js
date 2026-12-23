@@ -1,13 +1,16 @@
 /**
- * lib/index.js: grunt-call-npm
+ *  src/lib/index.js: grunt-call-npm
  *
- * Package interface of grunt-call-npm.
- * All static members of this module are available for 3rd party access.
- * 
- * @module grunt-call-npm
+ *  Entry module of the bundle, loaded by `tasks/tasks.js`.
+ *  It is not part of the public interface.
+ *
+ *  @module grunt-call-npm
  *
  *//*
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

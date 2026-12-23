@@ -4,8 +4,8 @@
 ## grunt-call-npm/options/callnpm
 > src/lib/options/callnpm.js: grunt-call-npm
 > 
->   Provides default options and arguments for executing npm commands
->   from Grunt tasks.
+>  Provides default options and arguments for executing npm commands
+>  from Grunt tasks.
 
 
 * [grunt-call-npm/options/callnpm](#module_grunt-call-npm/options/callnpm)

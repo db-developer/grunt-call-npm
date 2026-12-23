@@ -2,9 +2,9 @@
 <br><a name="module_grunt-call-npm/options"></a>
 
 ## grunt-call-npm/options
-> lib/options/index.js: grunt-call-npm
+> src/lib/options/index.js: grunt-call-npm
 > 
-> Interface of the options modules.
+>  Interface of the options modules.
 
 
 <br><a name="module_grunt-call-npm/options.toArgs"></a>
