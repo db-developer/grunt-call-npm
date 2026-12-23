@@ -24,6 +24,7 @@
  *  - #159 docs: getOptions declares the property env as string
  *  - #170 docs: doc comments refer to a document outside the repository
  *  - #178 feat!: copy the task options with structuredClone, except opts
+ *  - #181 refactor: helper functions of the options and tasks modules are not exported, against design-decisions.md
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -38,6 +39,8 @@
 const fs        = require( "fs"   );
 const path      = require( "path" );
 const util      = require( "util" );
+
+const utils     = require( "../utils" );
 
 /**
  *  String table initializer
@@ -67,137 +70,10 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Returns whether `value` is a non-empty string.
- *  @ignore
- */
-function _isNonEmptyString( value ) {
-  return ( typeof value === "string" ) && ( value.length > 0 );
-}
-
-/**
- *  Returns whether `value` is a plain object: its prototype is
- *  `Object.prototype` or `null`.
- *  @ignore
- */
-function _isPlainObject( value ) {
-  if (( typeof value !== "object" ) || ( value === null )) { return false; }
-  const proto = Object.getPrototypeOf( value );
-  return ( proto === Object.prototype ) || ( proto === null );
-}
-
-/**
- *  The kinds of option values: the valid values (for the error message)
- *  and the test for them (#97).
- *  `process.env` is no plain object, but a valid environment.
- *  @ignore
- */
-const _KINDS = {
-  boolean:  { expected: "true or false",
-              test:     ( value ) => typeof value === "boolean" },
-  string:   { expected: "a non-empty string",
-              test:     _isNonEmptyString },
-  strings:  { expected: "an array of strings",
-              test:     ( value ) => Array.isArray( value ) && value.every(( item ) => typeof item === "string" ) },
-  env:      { expected: "an object",
-              test:     ( value ) => _isPlainObject( value ) || ( value === process.env ) },
-  stdio:    { expected: "a non-empty string or an array",
-              test:     ( value ) => _isNonEmptyString( value ) || Array.isArray( value ) }
-};
-
-/**
- *  Returns the error for an invalid option value.
- *  @ignore
- */
-function _invalid( path, expected, value ) {
-  return new TypeError( `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
-}
-
-/**
  *  Values of the environment variable `DRYRUN` and their meaning (#127).
  *  @ignore
  */
 const _DRYRUN_ENV = { "true": true, "false": false };
-
-/**
- *  Returns whether `value` means "not set" (`undefined` or `null`).
- *  @ignore
- */
-function _isUnset( value ) {
-  return ( value === undefined ) || ( value === null );
-}
-
-/**
- *  Returns the option object `value`; `{ }` if it is not set.
- *  Throws a TypeError if it is no plain object.
- *  @ignore
- */
-function _object( value, path ) {
-  if ( _isUnset( value )) { return { }; }
-  if ( ! _isPlainObject( value )) { throw _invalid( path, "an object", value ); }
-  return value;
-}
-
-/**
- *  Copies the known keys of `schema` from `source` into `defaults`, after
- *  checking their values. Unset values keep the default, unknown keys of
- *  `source` are ignored, arrays are copied.
- *  @ignore
- */
-function _take( source, prefix, defaults, schema ) {
-  for ( const [ key, kind ] of Object.entries( schema )) {
-    const value = source[ key ];
-    if ( _isUnset( value )) { continue; }
-    if ( ! _KINDS[ kind ].test( value )) {
-      throw _invalid( `${ prefix }${ key }`, _KINDS[ kind ].expected, value );
-    }
-    defaults[ key ] = Array.isArray( value ) ? [ ...value ] : value;
-  }
-  return defaults;
-}
-
-/**
- *  Returns `opts` of the task as it is in the configuration, before Grunt
- *  replaces templates and copies objects (#120). Like `task.options()`, `opts`
- *  of the target replaces the one of the task level.
- *
- *  Returns `undefined` without `grunt`, for a task without a name, and if the
- *  target or its options are a template: their content is only known to Grunt.
- *  @ignore
- */
-function _rawOpts( grunt, task ) {
-  if ( _isUnset( grunt ) || _isUnset( task.name )) { return undefined; }
-  const target  = grunt.config.getRaw([ task.name, task.target ]);
-  const options = target?.options;
-  if (( typeof target === "string" ) || ( typeof options === "string" )) { return undefined; }
-  if ( "opts" in Object( options )) { return options.opts; }
-  return grunt.config.getRaw([ task.name, "options" ])?.opts;
-}
-
-/**
- *  Returns `raw` if it is an instance of a class, which Grunt has copied into
- *  the plain object `value` (#120); otherwise `value`. The entries of an array
- *  are handled in the same way.
- *  @ignore
- */
-function _restore( value, raw ) {
-  if ( Array.isArray( value ) && Array.isArray( raw )) {
-    return value.map(( item, index ) => _restore( item, raw[ index ]));
-  }
-  const isinstance = ( typeof raw === "object" ) && ( raw !== null ) &&
-                     ( ! Array.isArray( raw )) && ( ! _isPlainObject( raw ));
-  return isinstance ? raw : value;
-}
-
-/**
- *  Returns a copy of `opts` with the instances of `raw` (see `_restore`).
- *  `env` stays as it is: Grunt replaces the templates in it, and
- *  `process.env` would count as an instance.
- *  @ignore
- */
-function _restoreInstances( opts, raw ) {
-  return Object.fromEntries( Object.entries( opts ).map(([ key, value ]) =>
-           [ key, ( key === "env" ) ? value : _restore( value, raw?.[ key ])]));
-}
 
 /**
  *  Returns the default arguments for call_npm task.
@@ -235,9 +111,9 @@ module.exports.getArguments = function getArguments() {
  *                                   are not accepted as option values.
  */
 module.exports.getDryrun = function getDryrun( value ) {
-  if ( ! _isUnset( value )) {
-    if ( ! _KINDS.boolean.test( value )) {
-         throw _invalid( "dryrun", _KINDS.boolean.expected, value );
+  if ( ! utils.isUnset( value )) {
+    if ( ! utils.KINDS.boolean.test( value )) {
+         throw utils.invalid( "dryrun", utils.KINDS.boolean.expected, value );
     }
     return value;
   }
@@ -381,14 +257,14 @@ module.exports.toCommand = function toCommand( npmcli, cmd, args ) {
 module.exports.getTaskOptions = function getTaskOptions( task, grunt ) {
   const { opts, ...rest } = task.options();
   const taskopts   = { ...structuredClone( rest ), opts };              // #178: opts keeps its instances (#120)
-  const spawnopts  = _restoreInstances( _object( taskopts.opts, "opts" ), _rawOpts( grunt, task ));
+  const spawnopts  = utils.restoreInstances( utils.object( taskopts.opts, "opts" ), utils.rawOpts( grunt, task ));
 
-  const options    = _take( taskopts, "", module.exports.getArguments(), {
+  const options    = utils.take( taskopts, "", module.exports.getArguments(), {
                        cmd:    "string",
                        args:   "strings",
                        exec:   "string" });
   options.dryrun   = module.exports.getDryrun( taskopts.dryrun );
-  options.opts     = _take( spawnopts, "opts.", { ...spawnopts, ...module.exports.getOptions()}, {
+  options.opts     = utils.take( spawnopts, "opts.", { ...spawnopts, ...module.exports.getOptions()}, {
                        cwd:    "string",
                        env:    "env",
                        quiet:  "boolean",
