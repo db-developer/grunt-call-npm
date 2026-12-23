@@ -30,6 +30,18 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.0] - \<date\>
+
+### Changed
+
+- **Breaking:** the task copies its options, except `opts`, with
+  `structuredClone` before it checks them. A function anywhere outside
+  `opts`, also under a key the task does not know, makes the task fail
+  with a `DataCloneError`; before, a function under an unknown key was
+  ignored, and one as `cmd`, `args`, `dryrun` or `exec` failed with a
+  `TypeError` that named the option. `opts` keeps its instances, e.g. an
+  `AbortSignal`, as before (#178)
+
 ## [3.1.1] - 2026-12-23
 
 ### Changed

@@ -128,6 +128,11 @@
 >  options provided via `task.options()`.
 > 
 >  Note:
+>  - The options of the task, except `opts`, are copied with
+>    `structuredClone` first (#178): a function anywhere in them, also under
+>    a key the task does not know, throws a `DataCloneError`. `opts` is not
+>    copied, because Grunt has turned instances of classes in it into plain
+>    objects that keep their functions; they are restored instead (#120).
 >  - The options of the task are validated as the README, section
 >    "Option values", describes it (#97): not set, `undefined` and `null`
 >    apply the default; unknown keys are ignored; any other invalid value
@@ -149,6 +154,7 @@
 - <code>TypeError</code> If an option has an invalid value, with the message
                              `Invalid value for option '<path>': expected <valid values>, got <value>`,
                              or if `DRYRUN` has an invalid value (see `getDryrun`)
+- <code>DOMException</code> `DataCloneError`, if an option outside `opts` holds a function
 
 
 | Param | Type | Description |

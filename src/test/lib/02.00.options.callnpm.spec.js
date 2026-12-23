@@ -27,6 +27,7 @@
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
  *  - #162 docs: DRYRUN changed the behavior of 3.1.0, and the versioning rule does not cover environment variables
+ *  - #178 feat!: copy the task options with structuredClone, except opts
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -414,7 +415,7 @@ describe( "02.00.options.callnpm.spec.js - Testing module 'lib/options/callnpm.j
         });
       });
       [[ "",          "''"             ], [ true, "true" ], [ false, "false" ], [ 0,  "0"  ], [ 5, "5" ],
-       [[ "a" ],      "[ 'a' ]"        ], [{ },   "{}"   ], [() => "a", "[Function (anonymous)]" ]].forEach(([ exec, printed ]) => {
+       [[ "a" ],      "[ 'a' ]"        ], [{ },   "{}"   ]].forEach(([ exec, printed ]) => {   // a function: see 02.01 (#178)
         it( `should throw a TypeError if 'exec' is ${ printed } (issue #87)`, function () {
             expect(() => { callnpm.getTaskOptions( taskstub({ exec })); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
