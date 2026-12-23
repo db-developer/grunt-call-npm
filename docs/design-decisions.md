@@ -52,24 +52,19 @@ the next release is chosen from its entries.
 **Consequences:** Reviewers always see `[Unreleased]` with placeholders
 only; this is intended.
 
-### Grunt packages: the build bundles and minifies the entry module
+### Grunt packages: the build bundles the entry module
 
 **Context:** A Grunt plugin could be published from its sources as they
-are. Bundling the entry module with Rollup and minifying it with Terser
-looks like more build effort than such a package needs.
+are. Bundling the entry module with Rollup looks like more build effort
+than such a package needs.
 
 **Decision:** All Grunt packages are built and packed by the same
-process, which bundles and minifies the entry module. A package deviates
-from it only for a reason.
+process, which bundles the entry module. A package deviates from it only
+for a reason.
 
 **Reason:** One process for all packages is easier to maintain than a
 simpler process per package. The process and its steps:
 [docs/grunt.md](grunt.md#the-build-bundles-the-entry-module-with-rollup).
-
-**Planned change:** Minifying and the source map will be dropped; Rollup
-keeps bundling. The inline map already carries the full sources, Node.js
-ignores it without `--enable-source-maps`, and the code stays unreadable
-in `node_modules`. Planned for all Grunt packages.
 
 ### Grunt packages: tests fail on outdated dependencies
 
@@ -232,4 +227,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 21:44 -->
+<!-- template version: 2026-12-21 19:37 -->

@@ -57,6 +57,9 @@ This file records every change that affects users of the package, including chan
 - `LICENSE` names the copyright years 2024 - 2026, starting with the first
   year of the project; the API page of `lib/index.js` no longer describes
   the module as available for third-party access (#134)
+- `lib/index.js` is no longer minified and no longer contains an inline
+  source map: the code in `node_modules` is readable, with its doc comments,
+  and the file is smaller (#130)
 
 ## [3.0.1] - 2026-12-20
 
