@@ -194,16 +194,13 @@ describe( "02.01.options.validate.spec.js", function () {
      [ "cmd",      "",     "string"  ],
      [ "args",     "abc",  "strings" ],
      [ "opts.cwd", 5,      "string"  ]].forEach(([ path, value, kind ]) => {
-      it( `rejects '${ path }' = ${ util.inspect( value )} instead of starting npm`, function ( done ) {
-          callnpm.toArgs( env.grunt, { options: () => nest( path, value )})
-                 .then(( result ) => { done( new Error( "Should be rejected!" )); },
-                       ( error  ) => {
-                         // console.log( error );
-                         expect( error ).to.be.a( TypeError );
-                         expect( error.message ).to.be( message( path, KINDS[ kind ].expected, value ));
-                         done();
-                  })
-                 .catch(( error ) => { done( error ); });
+      it( `throws for '${ path }' = ${ util.inspect( value )} instead of starting npm`, function () {
+          expect(() => { callnpm.toArgs( env.grunt, { options: () => nest( path, value )}); })
+            .to.throwException(( error ) => {
+              // console.log( error );
+              expect( error ).to.be.a( TypeError );
+              expect( error.message ).to.be( message( path, KINDS[ kind ].expected, value ));
+            });
       });
     });
   });

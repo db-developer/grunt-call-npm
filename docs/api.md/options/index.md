@@ -9,14 +9,14 @@
 
 <br><a name="module_grunt-call-npm/options.toArgs"></a>
 
-### grunt-call-npm/options.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
+### grunt-call-npm/options.toArgs(grunt, task, [options]) ⇒ <code>Object</code>
 > Converts task-specific options for the `call_npm` task into
 >  a plain options object used for executing npm.
 > 
 >  This is a re-export of function [toArgs](callnpm.md#module_grunt-call-npm/options/callnpm.toArgs)
 >  published by module [options/callnpm](callnpm.md#module_grunt-call-npm/options/callnpm)
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved options object  
+**Returns**: <code>Object</code> - Resolved options object  
 
 | Param | Type | Description |
 | --- | --- | --- |

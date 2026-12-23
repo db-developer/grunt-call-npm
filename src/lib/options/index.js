@@ -26,6 +26,6 @@ const callnpm = require( "./callnpm" );
  *  @param   {grunt}        grunt    The Grunt runtime instance
  *  @param   {grunt.task}   task     The current Grunt task instance
  *  @param   {Object}      [options] Optional task options override
- *  @returns {Promise<Object>}       Resolved options object
+ *  @returns {Object}                Resolved options object
  */
 module.exports.toArgs = callnpm.toArgs

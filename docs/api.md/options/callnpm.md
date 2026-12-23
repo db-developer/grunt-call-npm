@@ -14,7 +14,7 @@
     * [.getNpmCli([env], [execPath], [platform], [exists])](#module_grunt-call-npm/options/callnpm.getNpmCli) ⇒ <code>string</code> \| <code>null</code>
     * [.toCommand(npmcli, cmd, [args])](#module_grunt-call-npm/options/callnpm.toCommand) ⇒ <code>Object</code>
     * [.getTaskOptions(task, [grunt])](#module_grunt-call-npm/options/callnpm.getTaskOptions) ⇒ <code>Object</code>
-    * [.toArgs(grunt, task, [options])](#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
+    * [.toArgs(grunt, task, [options])](#module_grunt-call-npm/options/callnpm.toArgs) ⇒ <code>Object</code>
 
 
 <br><a name="module_grunt-call-npm/options/callnpm.getArguments"></a>
@@ -126,7 +126,7 @@
 
 <br><a name="module_grunt-call-npm/options/callnpm.toArgs"></a>
 
-### grunt-call-npm/options/callnpm.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
+### grunt-call-npm/options/callnpm.toArgs(grunt, task, [options]) ⇒ <code>Object</code>
 > Converts task-specific options for the `call_npm` task into
 >  a plain options object used for executing npm.
 > 
@@ -134,7 +134,7 @@
 >  `getTaskOptions()` before the command is built (#97). `options`, if
 >  given, must be a result of `getTaskOptions()`; it is not validated again.
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - Resolved options object  
+**Returns**: <code>Object</code> - Resolved options object  
 **Throws**:
 
 - <code>Error</code> If required parameters are missing

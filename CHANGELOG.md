@@ -40,6 +40,9 @@ This file records every change that affects users of the package, including chan
 - The header of `src/lib/tasks/index.js` and its API page no longer
   describe the module as intended for external use; the modules in
   `src/lib/` are not part of the public interface (#129)
+- The internal function `toArgs` is synchronous: it does no asynchronous
+  work, returns its result directly and throws errors instead of returning
+  a rejected Promise (#132)
 
 ## [3.0.1] - 2026-12-20
 
