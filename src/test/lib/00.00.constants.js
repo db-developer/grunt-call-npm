@@ -5,6 +5,13 @@
  *  this repository and provides grunt and the task context (env).
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #42 test: align the spec files with the test conventions
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *

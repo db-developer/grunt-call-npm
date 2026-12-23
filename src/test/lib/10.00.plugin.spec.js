@@ -3,7 +3,19 @@
  *
  *  Tests for the Grunt plugin interface tasks/tasks.js
  *
+ *  Covers:
+ *  - the Grunt plugin interface tasks/tasks.js: its export and the
+ *    registration of the task call_npm
+ *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #58 test: drop the pre-Node-16 error messages, the async IIFEs and the console output in the tests
+ *  - #42 test: align the spec files with the test conventions
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -28,7 +40,7 @@ describe( "10.00.plugin.spec.js - Testing grunt plugin interface 'tasks/tasks.js
   });
 
   describe( "Testing exports of module 'tasks/tasks'", function () {
-    it( "'plugin' should exist", function () {
+    it( "'plugin' should exist (initial implementation)", function () {
         expect( plugin ).not.to.be( undefined  );
         expect( plugin ).not.to.be( null       );
         expect( plugin ).to.be.a(   "function" );

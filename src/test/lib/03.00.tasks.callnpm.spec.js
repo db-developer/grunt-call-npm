@@ -3,7 +3,29 @@
  *
  *  Tests for lib/tasks/callnpm.js
  *
+ *  Covers:
+ *  - the exports of the module
+ *  - normal cases, errors and null or undefined parameters of spawnAsync,
+ *    execute, runTask, createTaskFunction and registerMultiTask
+ *  - real npm runs, the dry run, the messages with command and exit code or
+ *    signal, and the absence of DEP0190 (in a fresh process)
+ *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Task function is excluded from coverage and untested
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #6 DEP0190: shell: true with separate args when spawning npm
+ *  - #58 test: drop the pre-Node-16 error messages, the async IIFEs and the console output in the tests
+ *  - #42 test: align the spec files with the test conventions
+ *  - #71 bug: the README example sets cwd where the task ignores it
+ *  - #87 feat: option exec to run a different npm
+ *  - #86 bug: a missing opts.cwd ends Grunt with a misleading error
+ *  - #118 bug: the task does not name the command and the exit code if npm fails
+ *  - #132 fix: toArgs is async without asynchronous work
+ *  - #134 test: unify the file headers of the test files
+ *  - #151 test: document the test suites: issues and covered test cases
+ *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -30,22 +52,22 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
   const callnpm = require( "../../lib/options/callnpm" );
 
   describe( "Testing exports of module 'callnpm'", function () {
-    it( "Function 'execute' should exist", function () {
+    it( "Function 'execute' should exist (initial implementation)", function () {
         expect( tasks.execute ).not.to.be( undefined  );
         expect( tasks.execute ).not.to.be( null       );
         expect( tasks.execute ).to.be.a(   "function" );
     });
-    it( "Function 'runTask' should exist", function () {
+    it( "Function 'runTask' should exist (initial implementation)", function () {
         expect( tasks.runTask ).not.to.be( undefined  );
         expect( tasks.runTask ).not.to.be( null       );
         expect( tasks.runTask ).to.be.a(   "function" );
     });
-    it( "Function 'registerMultiTask' should exist", function () {
+    it( "Function 'registerMultiTask' should exist (initial implementation)", function () {
         expect( tasks.registerMultiTask ).not.to.be( undefined  );
         expect( tasks.registerMultiTask ).not.to.be( null       );
         expect( tasks.registerMultiTask ).to.be.a(   "function" );
     });
-    it( "Function 'spawnAsync' should exist", function () {
+    it( "Function 'spawnAsync' should exist (#71)", function () {
         expect( tasks.spawnAsync ).not.to.be( undefined  );
         expect( tasks.spawnAsync ).not.to.be( null       );
         expect( tasks.spawnAsync ).to.be.a(   "function" );
@@ -73,7 +95,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                 })
                .catch(( error ) => { done( error ); });
       });
-      it( `should get rejected if 'config' is ${ value }`, function ( done ) {
+      it( `should get rejected if 'config' is ${ value } (#71)`, function ( done ) {
           tasks.spawnAsync( env.grunt, value )
                .then(( result ) => { done( new Error( "Should be rejected!" )); },
                      ( error  ) => {
@@ -84,7 +106,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                .catch(( error ) => { done( error ); });
       });
     });
-    it( "should pass 'config' to 'grunt.util.spawn' and resolve with the result", function ( done ) {
+    it( "should pass 'config' to 'grunt.util.spawn' and resolve with the result (#71)", function ( done ) {
         const config = { cmd: "node", args: [ ], opts: { }};
         const result = { code: 0 };
         const grunt  = spawnstub( null, result );
@@ -96,7 +118,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should get rejected with the error of 'grunt.util.spawn'", function ( done ) {
+    it( "should get rejected with the error of 'grunt.util.spawn' (#71)", function ( done ) {
         const failure = new Error( "spawn failed" );
         tasks.spawnAsync( spawnstub( failure, { code: 1 }), { })
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -242,7 +264,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
     const execobj = ( dryrun ) => ({ cmd: "node", args: [ "npm-cli.js", "help" ], dryrun,
                                      opts: { ...callnpm.getOptions(), cwd: "./path/to/pkg" }});
 
-    it( "should log with 'grunt.log.ok' and not spawn if 'dryrun' is true", function ( done ) {
+    it( "should log with 'grunt.log.ok' and not spawn if 'dryrun' is true (#71)", function ( done ) {
         const grunt = spawnstub( null, { code: 0 });
         tasks.execute( grunt, env.task, execobj( true ))
              .then(( value ) => {
@@ -254,7 +276,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
              .catch(( error ) => { done( error ); });
     });
     [ undefined, null, false ].forEach(( dryrun ) => {
-      it( `should log with 'grunt.verbose.ok' and spawn in 'opts.cwd' if 'dryrun' is ${ dryrun }`, function ( done ) {
+      it( `should log with 'grunt.verbose.ok' and spawn in 'opts.cwd' if 'dryrun' is ${ dryrun } (#71)`, function ( done ) {
           const result = { code: 0 };
           const grunt  = spawnstub( null, result );
           tasks.execute( grunt, env.task, execobj( dryrun ))
@@ -269,7 +291,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                .catch(( error ) => { done( error ); });
       });
     });
-    it( "should get rejected if npm exits with a code other than 0", function ( done ) {
+    it( "should get rejected if npm exits with a code other than 0 (#71)", function ( done ) {
         const options = { cmd: "no-such-npm-command", args: [ ], dryrun: false,
                           opts: { ...callnpm.getOptions(), stdio: "pipe" }};
         tasks.execute( env.grunt, env.task, callnpm.toArgs( env.grunt, env.task, options ))
@@ -292,7 +314,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     }).timeout( 16000 );
-    it( "should be callable without parameters but get rejected", function ( done ) {
+    it( "should be callable without parameters but get rejected (initial implementation)", function ( done ) {
         const errmsg = "execute: Missing property 'obj.cmd'.";
         tasks.execute()
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -330,7 +352,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                .catch(( error ) => { done( error ); });
       });
     });
-    it( "should be callable with parameter 'obj' {object} but get rejected (0)", function ( done ) {
+    it( "should be callable with parameter 'obj' {object} but get rejected (0) (initial implementation)", function ( done ) {
         const cmd     = "dummy";
         const errmsg  = "execute: Missing property 'obj.args'.";
         tasks.execute( undefined, undefined, { cmd })
@@ -343,7 +365,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameter 'obj' {object} but get rejected (1)", function ( done ) {
+    it( "should be callable with parameter 'obj' {object} but get rejected (1) (initial implementation)", function ( done ) {
         const cmd     = "dummy";
         const args    = [ ];
         const errmsg  = "execute: Missing property 'obj.opts'.";
@@ -357,7 +379,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameter 'obj' {object} but get rejected (2)", function ( done ) {
+    it( "should be callable with parameter 'obj' {object} but get rejected (2) (initial implementation)", function ( done ) {
         const cmd     = "dummy";
         const args    = [ ];
         const opts    = { };
@@ -372,7 +394,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.cwd)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.cwd) (initial implementation)", function ( done ) {
         const obj     = callnpm.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'obj.opts.cwd'.";
         delete obj.opts.cwd;
@@ -386,7 +408,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.stdio)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing obj.opts.stdio) (initial implementation)", function ( done ) {
         const obj     = callnpm.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'obj.opts.stdio'.";
         delete obj.opts.stdio;
@@ -489,7 +511,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
     }).timeout( 16000 );
   });
   describe( "Testing function 'runTask' of module 'callnpm'", function () {
-    it( "should be callable without parameters but get rejected", function ( done ) {
+    it( "should be callable without parameters but get rejected (initial implementation)", function ( done ) {
         const errmsg = "callnpm.js - Function 'toArgs': missing parameter 'grunt'.";
         tasks.runTask()
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -501,7 +523,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
               })
              .catch(( error ) => { done( error ); });
     });
-    it( "should be callable without parameter 'task' {task} but get rejected", function ( done ) {
+    it( "should be callable without parameter 'task' {task} but get rejected (initial implementation)", function ( done ) {
         const errmsg = "callnpm.js - Function 'toArgs': missing parameter 'task'.";
         tasks.runTask( env.grunt )
              .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -603,19 +625,19 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
     // lets pending promise callbacks run
     const tick = () => new Promise(( resolve ) => { setImmediate( resolve ); });
 
-    it( "Function 'createTaskFunction' should exist", function () {
+    it( "Function 'createTaskFunction' should exist (#8)", function () {
         expect( tasks.createTaskFunction ).not.to.be( undefined  );
         expect( tasks.createTaskFunction ).not.to.be( null       );
         expect( tasks.createTaskFunction ).to.be.a(   "function" );
     });
     [ undefined, null ].forEach(( value ) => {
-      it( `should throw TypeError if 'grunt' is ${ value }`, function () {
+      it( `should throw TypeError if 'grunt' is ${ value } (#8)`, function () {
           expect(() => { tasks.createTaskFunction( value ); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
             expect( error.message ).to.be( "createTaskFunction: missing parameter 'grunt'" );
           });
       });
-      it( `should use 'runTask' if 'run' is ${ value }`, function ( done ) {
+      it( `should use 'runTask' if 'run' is ${ value } (#8)`, function ( done ) {
           const calls = [ ];
           const grunt = gruntstub();
           const t     = taskstub();
@@ -633,15 +655,15 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
             .catch(( error ) => { done( error ); });
       });
     });
-    it( "should return a function", function () {
+    it( "should return a function (#8)", function () {
         expect( tasks.createTaskFunction( gruntstub(), deferredrun().run )).to.be.a( "function" );
     });
-    it( "should call 'task.async()' when the task runs", function () {
+    it( "should call 'task.async()' when the task runs (#8)", function () {
         const t = taskstub();
         tasks.createTaskFunction( gruntstub(), deferredrun().run ).call( t.task );
         expect( t.calls.async ).to.be( 1 );
     });
-    it( "should pass 'grunt' and the task to 'run'", function ( done ) {
+    it( "should pass 'grunt' and the task to 'run' (#8)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -654,7 +676,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                })
               .catch(( error ) => { done( error ); });
     });
-    it( "should not finish the task before 'run' has settled", function ( done ) {
+    it( "should not finish the task before 'run' has settled (#8)", function ( done ) {
         const deferred = deferredrun();
         const t        = taskstub();
         tasks.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
@@ -669,7 +691,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                })
               .catch(( error ) => { done( error ); });
     });
-    it( "should call 'done()' without arguments if 'run' resolves", function ( done ) {
+    it( "should call 'done()' without arguments if 'run' resolves (#8)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -682,7 +704,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", function ( done ) {
+    it( "should log the error and call 'done( false )' if 'run' rejects (#8)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -696,7 +718,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' throws", function ( done ) {
+    it( "should log the error and call 'done( false )' if 'run' throws (#8)", function ( done ) {
         const grunt   = gruntstub();
         const t       = taskstub();
         const failure = new Error( "run failed" );
@@ -708,7 +730,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should register a task function created by 'createTaskFunction'", function ( done ) {
+    it( "should register a task function created by 'createTaskFunction' (#8)", function ( done ) {
         let   callArgs;
         const grunt = gruntstub();
         grunt.registerMultiTask = ( ...args ) => { callArgs = args; };
@@ -727,7 +749,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
   });
 
   describe( "Testing function 'registerMultiTask' of module 'callnpm'", function () {
-    it( "should not be callable without parameters", function () {
+    it( "should not be callable without parameters (initial implementation)", function () {
         expect(() => { tasks.registerMultiTask(); }).to.throwException(( error ) => {
           // console.log( error );
           expect( error ).to.be.a( TypeError );
@@ -739,7 +761,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
           expect( error ).to.be.a( TypeError );
         });
     });
-    it( "should be callable with parameter 'grunt' {grunt}", function () {
+    it( "should be callable with parameter 'grunt' {grunt} (initial implementation)", function () {
         expect(() => { tasks.registerMultiTask( env.grunt ); }).not.to.throwException();
     });
   });
