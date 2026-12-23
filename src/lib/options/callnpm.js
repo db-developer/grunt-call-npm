@@ -21,6 +21,7 @@
  *  - #127 feat: switch on dryrun with the environment variable DRYRUN
  *  - #134 test: unify the file headers of the test files
  *  - #153 docs: list the issues in the file headers of the modules
+ *  - #159 docs: getOptions declares the property env as string
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -256,7 +257,7 @@ module.exports.getDryrun = function getDryrun( value ) {
  *  @function module:grunt-call-npm/options/callnpm.getOptions
  *  @returns {Object} default options object
  *  @property {string}   cwd     Path to `current working directory`
- *  @property {string}   env     default environment
+ *  @property {Object}   env     default environment
  *  @property {boolean}  quiet   run in quiet mode
  *  @property {string}   stdio   how to handle io between parent and child process
  *

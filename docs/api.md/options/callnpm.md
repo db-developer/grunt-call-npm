@@ -68,7 +68,7 @@
 | Name | Type | Description |
 | --- | --- | --- |
 | cwd | <code>string</code> | Path to `current working directory` |
-| env | <code>string</code> | default environment |
+| env | <code>Object</code> | default environment |
 | quiet | <code>boolean</code> | run in quiet mode |
 | stdio | <code>string</code> | how to handle io between parent and child process  There is no `shell` default: npm is spawned without a shell (see `toCommand`). |
 
