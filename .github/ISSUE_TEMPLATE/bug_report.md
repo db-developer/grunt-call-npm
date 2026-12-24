@@ -35,6 +35,7 @@ Output of `npx grunt <task>:<target> --verbose`:
 - Plugin version:
 - Grunt version (`npx grunt --version`):
 - Node.js version (`node --version`):
+- npm version (`npm --version`):
 - Operating system:
 
 ## Additional context
