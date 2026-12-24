@@ -20,6 +20,7 @@
  *  - #134 test: unify the file headers of the test files
  *  - #153 docs: list the issues in the file headers of the modules
  *  - #181 refactor: helper functions of the options and tasks modules are not exported, against design-decisions.md
+ *  - #192 refactor: the task module bypasses the interface of the options module
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -32,7 +33,7 @@
 "use strict";
 
 const constants = require("../constants");
-const options   = require("../options/callnpm");
+const options   = require("../options");
 const utils     = require("../utils");
 
 /**
