@@ -7,7 +7,7 @@
 # with the current and with the lowest supported version of grunt (grunt
 # test_package). The job "publish" starts only after "build"
 # has succeeded. It installs no dependencies and publishes exactly the
-# packed file to npm with npm trusted publishing.
+# packed file to npm.
 
 name: Release
 
