@@ -135,6 +135,7 @@ module.exports = function ( grunt, options ) {
 };
 ```
 
+The example does not run `npm help` silently, although the comment on `quiet` says so.
 Grunt merges the options of the task level and of a target only at the top level. A target that
 sets `opts` replaces the whole `opts` of the task level: in the example above, `quiet: true` does
 not apply to the target `always`. Repeat the properties the target needs.
