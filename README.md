@@ -119,7 +119,12 @@ module.exports = function ( grunt, options ) {
         // ...                    // any other option supported by 'child_process::spawn'
       }
     },
-    always: {                     // target 'always' of Grunt multitask 'call_npm'
+    default: {                    // target 'default' of Grunt multitask 'call_npm'
+      options: {
+        cmd:    "help"            // will run 'npm help'
+      }
+    },
+    not_quiet_at_all: {           // target 'not_quiet_at_all' of Grunt multitask 'call_npm'
       options: {
         cmd:    "help",           // will run 'npm help'
         args:   [],               // arguments appended to 'npm help'
@@ -135,10 +140,11 @@ module.exports = function ( grunt, options ) {
 };
 ```
 
-The example does not run `npm help` silently, although the comment on `quiet` says so.
+The target `default` runs `npm help` silently, as the comment on `quiet` says. The target
+`not_quiet_at_all` does not, although it runs the same command.
 Grunt merges the options of the task level and of a target only at the top level. A target that
 sets `opts` replaces the whole `opts` of the task level: in the example above, `quiet: true` does
-not apply to the target `always`. Repeat the properties the target needs.
+not apply to the target `not_quiet_at_all`. Repeat the properties the target needs.
 
 The task fails if `opts.cwd` does not exist or is not a directory, e.g. with
 `cwd: './path/to/pkg' does not exist`. A dry run does not check the directory.

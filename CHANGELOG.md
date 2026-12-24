@@ -30,6 +30,16 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.1] - \<date\>
+
+### Changed
+
+- The example in the README, section "Usage", starts with the simplest
+  target, `default`, which only names the npm command and runs it
+  silently with `quiet: true` of the task level. The target `always` is
+  renamed to `not_quiet_at_all`; its own `opts` replaces `opts` of the
+  task level, so `quiet: true` does not apply to it (#190)
+
 ## [4.0.0] - 2026-12-24
 
 ### Changed
