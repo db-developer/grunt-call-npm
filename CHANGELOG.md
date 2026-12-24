@@ -39,6 +39,9 @@ This file records every change that affects users of the package, including chan
   silently with `quiet: true` of the task level. The target `always` is
   renamed to `not_quiet_at_all`; its own `opts` replaces `opts` of the
   task level, so `quiet: true` does not apply to it (#190)
+- The task module loads the options module through its interface,
+  `options/index.js`, instead of the module `options/callnpm.js` behind
+  it; the behaviour of the task does not change (#192)
 
 ## [4.0.0] - 2026-12-24
 
