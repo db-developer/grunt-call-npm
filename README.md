@@ -32,7 +32,7 @@ inside Grunt-based build pipelines.
 
 - Developers
   - [Testing grunt-call-npm](docs/grunt.md#testing)
-  - [Code coverage of tests for grunt-call-npm](docs/grunt.md#code-coverage)
+  - [Code coverage of tests for grunt-call-npm](docs/grunt.md#one-test-run-with-lint-and-coverage)
   - [Build grunt-call-npm from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
   - [NPM integration of grunt-call-npm](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
