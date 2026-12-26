@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [grunt-call-npm](api.md/index.md#module_grunt-call-npm)
