@@ -30,6 +30,14 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.2] - \<date\>
+
+### Changed
+
+- The README, section "Versioning", classifies bug fixes that restore
+  documented behavior but can make a run fail that succeeded by mistake
+  before as a minor change (#224)
+
 ## [4.0.1] - 2026-12-24
 
 ### Changed
