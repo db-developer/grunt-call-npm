@@ -29,7 +29,7 @@ module.exports = function ( grunt, options ) {
             lines:        100,
             statements:   100
           },
-          excludes:       [ ".config/**/*.{js,cjs}", "src/test/**/*.js" ],
+          excludes:       [ "Gruntfile.js", ".config/**/*.{js,cjs}", "src/test/**/*.js" ],
           requires:       [ "grunt-nyc-mocha/scripts/sourcemapsupport" ]
         },
         mocha: {
@@ -45,7 +45,7 @@ module.exports = function ( grunt, options ) {
             dir:          `${ options.TMPDIR }/coverage`, // plugin is not measured;
             reporter:     [ "text-summary" ]          // keep dist/coverage/ untouched
           },
-          excludes:       [ ".config/**/*.{js,cjs}", "src/test/**/*.js" ]
+          excludes:       [ "Gruntfile.js", ".config/**/*.{js,cjs}", "src/test/**/*.js" ]
         },
         mocha: {
           color:          true                        // force colored output
