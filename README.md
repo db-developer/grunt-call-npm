@@ -37,6 +37,7 @@ inside Grunt-based build pipelines.
   - [NPM integration of grunt-call-npm](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [Design decisions and why the project deviates from common practice](docs/design-decisions.md)
+  - [Roadmap: goal, planned releases, known limits and ideas](docs/roadmap.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-call-npm](docs/api.index.md)
 
