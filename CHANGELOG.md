@@ -37,6 +37,9 @@ This file records every change that affects users of the package, including chan
 - The README, section "Versioning", classifies bug fixes that restore
   documented behavior but can make a run fail that succeeded by mistake
   before as a minor change (#224)
+- The README, section "Versioning", says from when breaking changes are
+  announced as deprecated: the rule applies to breaking changes after 4.0.0;
+  the one in 4.0.0 was not announced before (#230)
 
 ### Fixed
 
