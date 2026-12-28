@@ -38,6 +38,12 @@ This file records every change that affects users of the package, including chan
   documented behavior but can make a run fail that succeeded by mistake
   before as a minor change (#224)
 
+### Fixed
+
+- With `--stack`, a failed task prints the stack trace of its error. The
+  message of the error is now part of Grunt's warning, instead of a line of
+  its own in front of `Task "..." failed` (#220)
+
 ## [4.0.1] - 2026-12-24
 
 ### Changed

@@ -25,6 +25,7 @@
  *  - #132 fix: toArgs is async without asynchronous work
  *  - #134 test: unify the file headers of the test files
  *  - #151 test: document the test suites: issues and covered test cases
+ *  - #220 fix: the stack trace of a failed task is lost, also with --stack
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -704,7 +705,7 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects (#8)", function ( done ) {
+    it( "should pass the error to 'done' without logging it if 'run' rejects (#220)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -712,23 +713,40 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
         tasks.createTaskFunction( grunt, deferred.run ).call( t.task );
         deferred.reject( failure );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ]    ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' throws (#8)", function ( done ) {
+    it( "should pass the error to 'done' without logging it if 'run' throws (#220)", function ( done ) {
         const grunt   = gruntstub();
         const t       = taskstub();
         const failure = new Error( "run failed" );
         tasks.createTaskFunction( grunt, () => { throw failure; }).call( t.task );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ]    ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null, "run failed" ].forEach(( value ) => {
+      it( `should pass an Error to 'done' if 'run' rejects with ${ JSON.stringify( value )} (#220)`, function ( done ) {
+          const deferred = deferredrun();
+          const t        = taskstub();
+          tasks.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
+          deferred.reject( value );
+          t.finished.then(( args ) => {
+                      expect( args.length       ).to.be( 1 );
+                      expect( args[ 0 ]         ).to.be.an( Error );
+                      expect( args[ 0 ].message ).to.be( String( value ));
+                      done();
+                     })
+                    .catch(( error ) => { done( error ); });
+      });
     });
     it( "should register a task function created by 'createTaskFunction' (#8)", function ( done ) {
         let   callArgs;
@@ -741,7 +759,8 @@ describe( "03.00.tasks.callnpm.spec.js - Testing module 'lib/tasks/callnpm.js'",
         expect( t.calls.async ).to.be( 1 );
         // the stubs provide neither grunt API nor task options, so the real 'runTask' fails
         t.finished.then(( args ) => {
-                    expect( args ).to.eql( [ false ] );
+                    expect( args.length ).to.be( 1 );
+                    expect( args[ 0 ]   ).to.be.an( Error );
                     done();
                    })
                   .catch(( error ) => { done( error ); });

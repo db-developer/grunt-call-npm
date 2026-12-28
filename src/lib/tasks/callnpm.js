@@ -21,6 +21,7 @@
  *  - #153 docs: list the issues in the file headers of the modules
  *  - #181 refactor: helper functions of the options and tasks modules are not exported, against design-decisions.md
  *  - #192 refactor: the task module bypasses the interface of the options module
+ *  - #220 fix: the stack trace of a failed task is lost, also with --stack
  *
  *  © 2024 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -178,8 +179,10 @@ const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
  *  Grunt ignores a Promise returned by a task function. The created
  *  function therefore marks itself as asynchronous with `this.async()`
  *  and finishes the task only after `run` has settled: with `done()` if
- *  it resolves, with `done( false )` after logging the error if it
- *  rejects or throws.
+ *  it resolves, with `done( error )` if it rejects or throws. Grunt then
+ *  reports the message of the error and, with `--stack`, its stack trace
+ *  (#220). A value that is no Error is wrapped in one, because Grunt would
+ *  take e.g. `done( undefined )` for a success.
  *
  *  @function module:grunt-call-npm/tasks/callnpm.createTaskFunction
  *  @param {grunt} grunt - The Grunt runtime instance passed to `run`.
@@ -195,7 +198,7 @@ module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
     const runner = run ?? module.exports.runTask;
     Promise.resolve().then(() => runner( grunt, task ))
                      .then((       ) => { done(); },
-                           ( error ) => { grunt.log.error( error ); done( false ); });
+                           ( error ) => { done( error instanceof Error ? error : new Error( String( error ))); });
   };
 }
 
@@ -204,8 +207,8 @@ module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
  *
  *  This is the main integration point for `grunt-call-npm` in a Gruntfile.
  *  The task function comes from `createTaskFunction`: it delegates to
- *  `runTask`, lets Grunt wait until the run has finished, and logs and
- *  fails the task if the run fails.
+ *  `runTask` and lets Grunt wait until the run has finished. A failed run
+ *  fails the task with its error.
  *
  *  @function module:grunt-call-npm/tasks/callnpm.registerMultiTask
  *  @param {grunt} grunt - The Grunt runtime instance.

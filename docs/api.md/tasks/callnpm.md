@@ -93,8 +93,10 @@
 >  Grunt ignores a Promise returned by a task function. The created
 >  function therefore marks itself as asynchronous with `this.async()`
 >  and finishes the task only after `run` has settled: with `done()` if
->  it resolves, with `done( false )` after logging the error if it
->  rejects or throws.
+>  it resolves, with `done( error )` if it rejects or throws. Grunt then
+>  reports the message of the error and, with `--stack`, its stack trace
+>  (#220). A value that is no Error is wrapped in one, because Grunt would
+>  take e.g. `done( undefined )` for a success.
 
 **Returns**: <code>function</code> - The task function; Grunt calls it with the task as `this`.  
 **Throws**:
@@ -115,8 +117,8 @@
 > 
 >  This is the main integration point for `grunt-call-npm` in a Gruntfile.
 >  The task function comes from `createTaskFunction`: it delegates to
->  `runTask`, lets Grunt wait until the run has finished, and logs and
->  fails the task if the run fails.
+>  `runTask` and lets Grunt wait until the run has finished. A failed run
+>  fails the task with its error.
 
 
 | Param | Type | Description |
