@@ -329,6 +329,8 @@ Changes are classified as follows:
 Breaking changes are announced: before a major release removes or changes a
 part of the public interface, a minor release marks it as deprecated, in
 this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
-Issues for a breaking change carry the label `breaking`.
+Issues for a breaking change carry the label `breaking`. This applies to
+breaking changes after version 4.0.0; the one in 4.0.0 was not announced
+before.
 
 [\[TOP\]](#grunt-call-npm) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
