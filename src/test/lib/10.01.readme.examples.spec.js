@@ -2,9 +2,10 @@
  *  src/test/lib/10.01.readme.examples.spec.js: grunt-call-npm
  *
  *  Tests of the code examples in README.md. The tests hold copies of the
- *  examples and do not read the README. What an example leaves out is added
- *  in its test, with a comment. The examples of the command line, e.g.
- *  'DRYRUN= grunt call_npm', run in src/test/package/90.01.package.spec.js.
+ *  examples; 10.02.readme.spec.js compares them with the README. What an
+ *  example leaves out is added in its test, with a comment. The examples of
+ *  the command line, e.g. 'DRYRUN= grunt call_npm', run in
+ *  src/test/package/90.01.package.spec.js.
  *
  *  Covers:
  *  - section 'Usage': both targets of the configuration, run by Grunt
@@ -15,6 +16,7 @@
  *//*
  *  Issues:
  *  - #247 ci: run the tests only for changes that can affect them
+ *  - #249 test: compare the README examples with their tested copies
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -66,28 +68,10 @@ describe( "10.01.readme.examples.spec.js", function () {
   }
 
   describe( "Testing the example of 'Usage' (#247)", function () {
-    const call_npm = {
-      options: {
-        opts: {
-          quiet: true
-        }
-      },
-      default: {
-        options: {
-          cmd:    "help"
-        }
-      },
-      not_quiet_at_all: {
-        options: {
-          cmd:    "help",
-          args:   [],
-          dryrun: true,
-          opts: {
-            cwd:  "./path/to/pkg"
-          }
-        }
-      }
-    };
+    let call_npm;
+
+    // load-grunt-config calls the configuration with grunt and its options
+    before( function () { call_npm = require( "../templates/readme/call_npm" )( env.grunt, {}); });
 
     it( "target 'default' should run 'npm help' silently (#247)", function ( done ) {
         run( call_npm, "default" )

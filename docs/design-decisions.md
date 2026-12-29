@@ -324,10 +324,10 @@ for the required check forever.
 **Consequences:** A successful run can end after a few seconds; its log says
 `skip the tests: true`. `README.md` always leads to a full run, because
 `src/test/lib/10.01.readme.examples.spec.js` and the test of the packed
-plugin test its examples. The tests hold copies of them and do not read the
-README, so they do not notice an example that was changed only there. An
-outdated dependency is noticed only by the next full run. The release
-workflow always runs all tests before it publishes.
+plugin run copies of its examples, and `src/test/lib/10.02.readme.spec.js`
+compares the README with these copies, so an example that was changed only
+there makes the run fail. An outdated dependency is noticed only by the next
+full run. The release workflow always runs all tests before it publishes.
 
 <!-- addendum end -->
 
