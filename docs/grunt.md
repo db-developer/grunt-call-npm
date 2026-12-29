@@ -98,6 +98,7 @@ above; the files are not renamed:
   `30` to `39`;
 - `09.00`: the entry module `src/lib/index.js`;
 - `10.00`: the entry point of the plugin, `src/tasks/tasks.js`;
+  `10.01`: the examples of the README;
 - `90.01`: the packed plugin, in `src/test/package/`; it runs only with
   `npx grunt test_package`.
 
