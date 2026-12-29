@@ -104,8 +104,10 @@ This plugin is useful when npm invocation is a first-class part of your build lo
 
 ## Usage
 
-The following examples assume that the Grunt plugin
-[`load-grunt-config`](https://www.npmjs.com/package/load-grunt-config) is used.
+The following examples assume that the package
+[`load-grunt-config-files`](https://www.npmjs.com/package/load-grunt-config-files) loads the
+configuration. It does not load plugins: your Gruntfile still needs
+`grunt.loadNpmTasks("grunt-call-npm")`.
 
 Alternatively, the configuration can be integrated directly into the `Gruntfile.js`.
 
