@@ -73,7 +73,10 @@ Node.js 24 or later is required.
   `src/test/tmp/package/current/` and `.../lowest/` (`shell:current`,
   `shell:lowest`, for the same reason as `shell:npm_pack`), and runs the
   tests in `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run
-  `build` first. Needs network access.
+  `build` first. It needs network access. Run it locally only to find the
+  cause of a failure in the CI, or if a change concerns Windows in
+  particular. The CI runs it before every merge of a change that can affect
+  it, and the release workflow always runs it.
 
 ## Testing Guidelines
 

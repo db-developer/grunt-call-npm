@@ -304,6 +304,31 @@ with a `DataCloneError`. A function as `opts` or as one of its known keys
 fails with a `TypeError` that names the option; under any other key of
 `opts` it reaches `child_process::spawn`.
 
+### The CI skips the tests if a change cannot affect them
+
+**Context:** `master` requires the check `test (24.x)` for every pull
+request. A full run installs all dependencies, tests and builds, also for a
+typo in `docs/`, and it runs again after the merge.
+
+**Decision:** The job always runs, and its first step decides whether the
+tests are needed. It skips them only if every changed file is Markdown that
+no test reads (`docs/**/*.md`, and `*.md` in the root folder except
+`README.md`), or if nothing but the version changed in `package.json` and
+`package-lock.json`. In every other case, and in doubt, all tests run.
+
+**Reason:** Such a change cannot make a test fail, so a full run proves
+nothing new. A filter by path in the trigger of the workflow is no
+alternative: the workflow would not start, and the pull request would wait
+for the required check forever.
+
+**Consequences:** A successful run can end after a few seconds; its log says
+`skip the tests: true`. `README.md` always leads to a full run, because
+`src/test/lib/10.01.readme.examples.spec.js` and the test of the packed
+plugin test its examples. The tests hold copies of them and do not read the
+README, so they do not notice an example that was changed only there. An
+outdated dependency is noticed only by the next full run. The release
+workflow always runs all tests before it publishes.
+
 <!-- addendum end -->
 
 ## Feedback
