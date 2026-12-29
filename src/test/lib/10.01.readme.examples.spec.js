@@ -17,6 +17,7 @@
  *  Issues:
  *  - #247 ci: run the tests only for changes that can affect them
  *  - #249 test: compare the README examples with their tested copies
+ *  - #254 docs: use load-grunt-config-files in the README examples
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -70,7 +71,7 @@ describe( "10.01.readme.examples.spec.js", function () {
   describe( "Testing the example of 'Usage' (#247)", function () {
     let call_npm;
 
-    // load-grunt-config calls the configuration with grunt and its options
+    // load-grunt-config-files calls the configuration with grunt and its options
     before( function () { call_npm = require( "../templates/readme/call_npm" )( env.grunt, {}); });
 
     it( "target 'default' should run 'npm help' silently (#247)", function ( done ) {
